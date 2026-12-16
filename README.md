@@ -1,6 +1,6 @@
 # xeit 网课助手 · AI 答题版
 
-基于 [OCS 网课助手](https://github.com/ocsjs/ocsjs)（MIT）修改的浏览器油猴脚本：
+基于 [OCS 网课助手](https://github.com/ocsjs/ocsjs)（MIT）修改的浏览器油猴脚本，当前版本 **xeit v1.1**：
 **答题通道换成自己的 AI 接口**，视频播放、PPT/书籍自动完成、章节测验自动答题、自动提交等其余逻辑保持上游原样。
 
 > 安装前请先关闭/删除官方 OCS 脚本，两个脚本同时运行会互相抢操作。
