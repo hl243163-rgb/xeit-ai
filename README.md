@@ -20,7 +20,7 @@
 
 1. 安装脚本管理器：[Tampermonkey](https://www.tampermonkey.net/) 或 [ScriptCat](https://docs.scriptcat.org)
    - Edge 用户装完要在 `edge://extensions` → 篡改猴「详细信息」→ 打开 **「允许用户脚本」**
-2. 安装本脚本：点 [xeit-ocs-ai.user.js](./xeit-ocs-ai.user.js) → 选 Raw / 安装
+2. 安装本脚本：点 [xeit.user.js](./xeit.user.js) → 选 Raw / 安装
 3. 打开学习通课程页，出现 **xeit** 悬浮窗即成功（没出现按 `Ctrl + O`）
 
 ## 配置 AI
