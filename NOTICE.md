@@ -7,7 +7,7 @@
 - 上游作者：enncy
 - 上游协议：MIT License（见同目录 LICENSE）
 
-## 本版本（xeit 网课助手 · 5.10.6-ai.5）的改动
+## 本版本（xeit 网课助手 · v1.1）的改动
 
 1. `@name` 改为 `xeit 网课助手 · AI 答题版`，面板标题的 `OCS` 改为 `xeit`
 2. 新增 `cxAiCfg()` / `cxAiWrappers()`：读取 AI 配置并生成内置「AI 题库」wrapper
