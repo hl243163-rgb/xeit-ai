@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name       				xeit 网课助手 · AI 答题版
-// @version    				5.10.6-ai.5
+// @version    				1.1.0
 // @description				【AI 答题版 · xeit 改】题库接口已替换为 DeepSeek AI 答题；OCS(online-course-script) 网课助手，官网 https://docs.ocsjs.com ，专注于帮助大学生从网课中释放出来 让自己的时间把握在自己的手中，拥有人性化的操作页面，流畅的步骤提示，支持  【超星学习通】 【知到智慧树】 【职教云】 【智慧职教】 【中国大学MOOC】 【雨课堂】 等网课的学习，作业。具体的功能请查看脚本悬浮窗中的教程页面。
 // @author     				enncy
 // @license    				MIT
@@ -18193,7 +18193,7 @@ const infos = GM_info;
 			renderScript: RenderScript,
 			styles: [STYLE],
 			defaultPanelName: CommonProject.scripts.guide.namespace,
-			title: `${logoSvg} xeit <span style="font-size: 12px; color: #969696;">v${infos.script.version}</span>`,
+			title: `${logoSvg} xeit <span style="font-size: 12px; color: #969696;">v${String(infos.script.version).replace(/[.]0+$/, "")}</span>`,
 			edgeIcon: logoSvg,
 			edgeIconVersion: infos.script.version
 		},
