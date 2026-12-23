@@ -1,14 +1,13 @@
 // ==UserScript==
 // @name       				xeit 网课助手 · AI 答题版
-// @version    				1.1.1
+// @version    				1.1.2
 // @description				【xeit】网课助手 · AI 答题版：视频 / PPT / 作业考试自动完成，答题接入自己的 AI 接口（24 家 OpenAI 兼容服务商，可自定义）。支持超星学习通、知到智慧树、职教云、智慧职教、中国大学MOOC、雨课堂。
-// @author     				enncy
+// @author     				hl243163-rgb (forked from OCS by enncy)
 // @license    				MIT
 // @match      				*://*.zhihuishu.com/*
 // @match      				*://*.polymas.com/*
 // @match      				*://*.chaoxing.com/*
 // @match      				*://*.edu.cn/*
-// @match      				*://*.org.cn/*
 // @match      				*://*.xueyinonline.com/*
 // @match      				*://*.hnsyu.net/*
 // @match      				*://*.qutjxjy.cn/*
@@ -56,20 +55,19 @@
 // @grant      				GM_addValueChangeListener
 // @grant      				GM_removeValueChangeListener
 // @run-at     				document-start
-// @namespace  				https://enncy.cn
-// @connect    				api.deepseek.com
-// @connect    				api.github.com
-// @homepage   				https://docs.ocsjs.com
-// @source     				https://github.com/ocsjs/ocsjs
+// @namespace  				https://github.com/hl243163-rgb/xeit-ai
+// @homepage   				https://github.com/hl243163-rgb/xeit-ai
+// @source     				https://github.com/hl243163-rgb/xeit-ai
+// @updateURL  				https://raw.githubusercontent.com/hl243163-rgb/xeit-ai/main/xeit-ai.user.js
+// @downloadURL				https://raw.githubusercontent.com/hl243163-rgb/xeit-ai/main/xeit-ai.user.js
 // @icon       				https://cdn.ocsjs.com/logo.png
-// @connect    				enncy.cn
-// @connect    				icodef.com
+// @connect    				raw.githubusercontent.com
 // @connect    				ocsjs.com
-// @connect    				zerrorai.com
 // @connect    				localhost
 // @connect    				127.0.0.1
-// @connect    				aliyuncs.com
+// @connect    				::1
 // @antifeature				payment
+// @connect    				api.deepseek.com
 // @connect    				api.openai.com
 // @connect    				dashscope.aliyuncs.com
 // @connect    				open.bigmodel.cn
@@ -79,6 +77,7 @@
 // @connect    				qianfan.baidubce.com
 // @connect    				api.hunyuan.cloud.tencent.com
 // @connect    				spark-api-open.xf-yun.com
+// @connect    				api.minimaxi.com
 // @connect    				api.minimax.chat
 // @connect    				api.stepfun.com
 // @connect    				api.lingyiwanwu.com
@@ -91,6 +90,8 @@
 // @connect    				openrouter.ai
 // @connect    				api.together.xyz
 // ==/UserScript==
+// Upstream: OCS (https://github.com/ocsjs/ocsjs) v5.10.5, Copyright (c) 2022 enncy (MIT License).
+// Third-party notices (BSD-3-Clause, Apache-2.0 / MPL-2.0, MIT): see THIRD_PARTY_LICENSES.md in this repository.
 
 // ── [资源] STYLE: 界面样式表（单行压缩，源码: packages/scripts/assets/css/style.less） ──
 const STYLE = `ul,ol{line-height:26px;padding-left:22px;margin:0px}a{color:#2b67ff}hr{border-style:solid;border-color:#63636346;border-width:0px;border-bottom:1px solid #63636346;margin-block-start:1em;margin-block-end:1em}.base-style-active-form-control{border:1px solid #ffffff00}.base-style-active-form-control:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.base-style-active-form-control:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.base-style-active-form-control:hover{background-color:#ebeef4}.base-style-input{outline:none;border:1px solid #ffffff00;padding:2px 8px;margin:0px;background-color:#eef2f7;border-radius:8px;color:black}.base-style-input::placeholder{color:#bababa}.base-style-switch{appearance:none;-moz-appearance:none;-webkit-appearance:none;width:fit-content;min-width:48px;height:20px;border-radius:100px;display:flex;align-items:center;padding:2px 4px;transition:all 0.2s ease-in-out;width:auto;background:gainsboro}.base-style-switch:checked{background:#2b67ff}.base-style-switch:disabled{background-color:#f7f7f78b}.base-style-switch:checked::before{transform:translate(24px,0px)}.base-style-switch::before{background-color:#fff;border-radius:9px;box-shadow:0 2px 4px #00230b33;width:14px;height:14px;content:""}.base-style-button{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease}.base-style-button:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}.base-style-button+.base-style-button{margin-left:12px}.base-style-button:hover{background-color:#5e8cff;border-color:#5e8cff}.base-style-button.danger{background-color:#f56c6c;border-color:#f56c6c;color:white}.base-style-button.danger:hover{background-color:#f78989;border-color:#f78989}.base-style-button:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.base-style-button:disabled:active{box-shadow:none}.base-style-button-secondary{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;color:#606266;background-color:white;border:1px solid #dcdcdc}.base-style-button-secondary:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}.base-style-button-secondary+.base-style-button-secondary{margin-left:12px}.base-style-button-secondary:hover{background-color:#5e8cff;border-color:#5e8cff}.base-style-button-secondary.danger{background-color:#f56c6c;border-color:#f56c6c;color:white}.base-style-button-secondary.danger:hover{background-color:#f78989;border-color:#f78989}.base-style-button-secondary:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.base-style-button-secondary:disabled:active{box-shadow:none}.base-style-button-secondary:hover{color:#2b67ff;border-color:#c4d5ff;background-color:rgba(43,103,255,0.06)}container-element.hidden{display:none}container-element.minimize{min-width:unset}container-element{position:fixed;top:10%;left:10%;z-index:99999;text-align:left;min-width:300px;width:max-content;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;color:#636363;box-shadow:0 0 24px -12px #3f3f3f;border-radius:12px;letter-spacing:0.5px;border:1px solid #c1c1c1;background-color:#f5f5f5}header-element{display:flex;align-items:center;border-radius:12px 12px 0px 0px;user-select:none;padding-bottom:0px}header-element .extra-menu-bar{width:100%;padding:4px;padding-bottom:4px;background-color:white;border-top:1px solid #e8e8e8;display:none}header-element .extra-menu-bar .script-panel-link{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;color:#606266;background-color:white;border:1px solid #dcdcdc;padding-bottom:2px;margin-bottom:0px}header-element .extra-menu-bar .script-panel-link:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}header-element .extra-menu-bar .script-panel-link+header-element .extra-menu-bar .script-panel-link{margin-left:12px}header-element .extra-menu-bar .script-panel-link:hover{background-color:#5e8cff;border-color:#5e8cff}header-element .extra-menu-bar .script-panel-link.danger{background-color:#f56c6c;border-color:#f56c6c;color:white}header-element .extra-menu-bar .script-panel-link.danger:hover{background-color:#f78989;border-color:#f78989}header-element .extra-menu-bar .script-panel-link:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}header-element .extra-menu-bar .script-panel-link:disabled:active{box-shadow:none}header-element .extra-menu-bar .script-panel-link:hover{color:#2b67ff;border-color:#c4d5ff;background-color:rgba(43,103,255,0.06)}header-element .extra-menu-bar .script-panel-link.active{background-color:rgba(43,103,255,0.1);border-color:#2b67ff;color:#2b67ff}header-element .extra-menu-bar .script-panel-link+.script-panel-link{margin-left:4px}header-element .header-menu-bar{padding-top:4px;border-top-left-radius:12px;border-top-right-radius:12px;background-color:#f5f7fa;align-items:center;gap:0px}header-element .profile{cursor:move;margin-right:4px}header-element .switch:hover{background-color:#e4e9f0}header-element .close:hover{background-color:#ff000038}header-element .switch,header-element .close{cursor:pointer}header-element .dropdown{line-height:20px}header-element .dropdown .dropdown-trigger-element{padding:2px 12px;border:none;border-top:1px solid #00000000;border-radius:8px 8px 0px 0px;font-weight:500;color:#606266;background-color:transparent;cursor:pointer;transition:background-color 0.2s ease,color 0.2s ease}header-element .dropdown .dropdown-trigger-element:hover{background-color:#ffffff80;color:#2b67ff}header-element .dropdown.active .dropdown-trigger-element{--tab-border: 1px;--tab-border-color: #e8ecf1;--tab-bg: #ffffff;--tab-radius-limit: 8px;--tab-radius-grad: #0000 calc(69% - var(--tab-border)), var(--tab-border-color) calc(69% - var(--tab-border) + 0.25px), var(--tab-border-color) 69%, var(--tab-bg) calc(69% + 0.25px);--radius-start: radial-gradient(circle at top left, var(--tab-radius-grad));--radius-end: radial-gradient(circle at top right, var(--tab-radius-grad));position:relative;color:#2b67ff;font-weight:600;padding:2px 11px;background-color:var(--tab-bg);border:var(--tab-border) solid var(--tab-border-color);border-bottom:none;border-radius:var(--tab-radius-limit) var(--tab-radius-limit) 0 0;box-shadow:0 1px 0 var(--tab-bg)}header-element .dropdown.active .dropdown-trigger-element::before{content:"";z-index:1;position:absolute;inset:auto calc(-1 * var(--tab-radius-limit)) -1px calc(-1 * var(--tab-radius-limit));height:calc(var(--tab-radius-limit) + var(--tab-border));transform:translate(0px,1px);pointer-events:none;background-image:var(--radius-start),var(--radius-end),linear-gradient(var(--tab-bg),var(--tab-bg));background-size:var(--tab-radius-limit) var(--tab-radius-limit),var(--tab-radius-limit) var(--tab-radius-limit),100% var(--tab-border);background-position:top left,top right,bottom left;background-repeat:no-repeat}header-element .switch{border-radius:8px;line-height:20px;margin-left:auto;transition:background-color 0.2s ease}header-element .switch,header-element .close,header-element .profile{display:inline-flex;align-items:center;padding:0px 8px}.logo{width:18px;height:18px;cursor:pointer}.project-selector{display:flex;align-items:center}.project-selector select{background:#ffffff00;border-radius:4px;border:1px solid #63636346;padding:4px}.project-selector.expand-all{display:none}.body{overflow:auto;width:auto;height:100%;overscroll-behavior:contain}script-panel-element{display:block;background-color:white;border-radius:0px 0px 12px 12px;padding:0px 8px 12px 8px;overflow:auto}script-panel-element .script-panel-body{padding:0px 8px}script-panel-element+script-panel-element{margin-top:12px}.card+.card{margin-top:12px}.card{background-color:white;border-radius:10px;padding:0px 8px}.notes{background:rgba(43,103,255,0.06);border-left:4px solid rgba(43,103,255,0.4);border-radius:4px 10px 10px 4px;width:-webkit-fill-available;margin:0px 8px;line-height:26px;letter-spacing:1px}.notes .notes-header{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;font-weight:bold}.notes .notes-header .notes-title{display:inline-flex;align-items:center;gap:4px}.notes .notes-header .notes-info-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background-color:#2b67ff;color:white;font-size:10px;font-weight:bold;font-style:italic;line-height:1;user-select:none}.notes .notes-collapse-icon{font-size:12px;transition:transform 0.2s}.notes.collapsed .notes-body{display:none}.notes.collapsed .notes-collapse-icon{transform:rotate(-90deg)}.secondary{font-size:12px;color:#8b8b8b}.tooltip-container{z-index:99999999999999;padding:6px 10px;color:white;background:rgba(0,0,0);box-shadow:0 2px 8px rgba(0,0,0,0.15);position:fixed;white-space:normal;width:fit-content;max-width:400px;height:auto;border-radius:6px;line-height:18px;touch-action:manipulation;visibility:hidden;opacity:0;pointer-events:none;transition:opacity 0.15s ease,transform 0.15s ease,visibility 0.15s}.tooltip-container.tooltip-bottom{transform:translateY(-4px)}.tooltip-container.tooltip-top{transform:translateY(4px)}.tooltip-container.show{visibility:visible;opacity:1;transform:translateY(0);pointer-events:auto}.tooltip-container::before{content:"";position:absolute;left:var(--tooltip-arrow-left, 10px);width:8px;height:8px;background:inherit;transform:rotate(45deg)}.tooltip-container.tooltip-bottom::before{top:-4px}.tooltip-container.tooltip-top::before{bottom:-4px}@media(pointer:coarse){.tooltip-container{max-width:min(400px,80vw);padding:8px 12px}}.configs-container.lock{filter:blur(1px);user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none}.configs-container .lock-wrapper{cursor:not-allowed!important;border-radius:4px;position:absolute;left:0px;z-index:1;display:inline-flex;align-items:center;justify-content:center}.configs-container .lock-message{background-color:#ffffff7d;border-radius:4px;box-shadow:0px 0px 12px #6a6a6a98;padding:2px}.configs{display:table;background:#e1e1e107;width:-webkit-fill-available}.configs .configs-body{display:table-row-group}.configs .configs-body config-element+config-element label{padding-top:4px}.configs .configs-body config-element+config-element .config-wrapper{padding-top:4px}.configs .configs-body config-element{width:100%;display:table-row;line-height:26px}.configs .configs-body config-element label{white-space:nowrap;color:#4e5969;display:table-cell;padding-right:12px;text-align:left;vertical-align:top;margin-right:12px}.configs .configs-body config-element .config-wrapper{display:table-cell;vertical-align:middle}.configs .configs-body config-element .config-wrapper select{outline:none;border:none;border:1px solid #e4e4e4;border-radius:8px;padding:2px 8px;border:1px solid #ffffff00}.configs .configs-body config-element .config-wrapper select:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.configs .configs-body config-element .config-wrapper select:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.configs .configs-body config-element .config-wrapper select:hover{background-color:#ebeef4}.configs .configs-body config-element .config-wrapper textarea{padding:2px 8px;outline:none;border:none;border:1px solid #ffffff00}.configs .configs-body config-element .config-wrapper textarea:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.configs .configs-body config-element .config-wrapper textarea:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.configs .configs-body config-element .config-wrapper textarea:hover{background-color:#ebeef4}.configs .configs-body config-element .config-wrapper input:not([type=button]){outline:none;padding:2px 8px;margin:0px;background-color:#eef2f7;border-radius:8px;color:black;border:1px solid #ffffff00}.configs .configs-body config-element .config-wrapper input:not([type=button])::placeholder{color:#bababa}.configs .configs-body config-element .config-wrapper input:not([type=button]):focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.configs .configs-body config-element .config-wrapper input:not([type=button]):focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.configs .configs-body config-element .config-wrapper input:not([type=button]):hover{background-color:#ebeef4}.configs .configs-body config-element .config-wrapper input[type=range]{padding:0px}.configs .configs-body config-element .config-wrapper input[type=button]{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;width:auto;padding:4px 12px}.configs .configs-body config-element .config-wrapper input[type=button]:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}.configs .configs-body config-element .config-wrapper input[type=button]+.configs .configs-body config-element .config-wrapper input[type=button]{margin-left:12px}.configs .configs-body config-element .config-wrapper input[type=button]:hover{background-color:#5e8cff;border-color:#5e8cff}.configs .configs-body config-element .config-wrapper input[type=button].danger{background-color:#f56c6c;border-color:#f56c6c;color:white}.configs .configs-body config-element .config-wrapper input[type=button].danger:hover{background-color:#f78989;border-color:#f78989}.configs .configs-body config-element .config-wrapper input[type=button]:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.configs .configs-body config-element .config-wrapper input[type=button]:disabled:active{box-shadow:none}.configs .configs-body config-element .config-wrapper input[type=checkbox]{appearance:none;-moz-appearance:none;-webkit-appearance:none;width:fit-content;min-width:48px;height:20px;border-radius:100px;display:flex;align-items:center;padding:2px 4px;transition:all 0.2s ease-in-out;width:auto;background:gainsboro}.configs .configs-body config-element .config-wrapper input[type=checkbox]:checked{background:#2b67ff}.configs .configs-body config-element .config-wrapper input[type=checkbox]:disabled{background-color:#f7f7f78b}.configs .configs-body config-element .config-wrapper input[type=checkbox]:checked::before{transform:translate(24px,0px)}.configs .configs-body config-element .config-wrapper input[type=checkbox]::before{background-color:#fff;border-radius:9px;box-shadow:0 2px 4px #00230b33;width:14px;height:14px;content:""}.configs .configs-body config-element .config-wrapper input:not([type=checkbox],[type=radio],[type=button]),.configs .configs-body config-element .config-wrapper textarea,.configs .configs-body config-element .config-wrapper select{width:-webkit-fill-available;font-size:inherit}.configs .configs-body config-element .config-wrapper input[type=checkbox],.configs .configs-body config-element .config-wrapper input[type=radio],.configs .configs-body config-element .config-wrapper input[type=range]{accent-color:#2b67ff}.configs .configs-body config-element .config-wrapper>*:not(.tooltip){background-color:#eef2f7;border-radius:8px;color:black;float:right}.configs .configs-body config-element .config-wrapper>.config-provider-container{display:inline-flex;align-items:center;gap:6px;background-color:transparent;border-radius:0px;padding:0px}.configs .configs-body config-element .config-wrapper>.config-provider-container .config-prefix,.configs .configs-body config-element .config-wrapper>.config-provider-container .config-suffix{display:inline-flex;align-items:center;white-space:nowrap;line-height:20px;flex-shrink:0}.configs .configs-body config-element .config-wrapper>.config-provider-container .base-style-button,.configs .configs-body config-element .config-wrapper>.config-provider-container .base-style-button-secondary{margin-bottom:0px;white-space:nowrap;flex-shrink:0}.configs .configs-body config-element .config-wrapper>.config-provider-container>input:not([type=checkbox],[type=radio],[type=button]),.configs .configs-body config-element .config-wrapper>.config-provider-container>select,.configs .configs-body config-element .config-wrapper>.config-provider-container>textarea{width:auto;min-width:60px;background-color:#eef2f7}.configs .configs-body config-element .config-wrapper>*:disabled{cursor:not-allowed;background-color:#f7f7f78b}.message-container{margin-bottom:4px;position:absolute;bottom:100%;left:50%;width:100%;transform:translate(-50%,0px);min-width:300px;z-index:2}.message-container message-element{display:flex;border-radius:8px;padding:4px 12px;margin-bottom:4px}.message-container message-element .message-content-container{margin-right:8px;flex:auto}.message-container message-element .message-text{letter-spacing:1px;font-weight:bold}.message-container message-element .message-closer{width:18px;min-width:18px;cursor:pointer;background-color:#ffffffb3;color:#a1a1a1;border-radius:100%;text-align:center;height:18px;vertical-align:middle;font-size:12px}.message-container message-element.error{background-color:#ffe6e6;color:#c70208;border:1px solid #ff6b6ded}.message-container message-element.info{background-color:#d5e1ff;color:#002991;border:1px solid #aac2ff}.message-container message-element.success{background-color:#e8ffe0;color:#3e8d0d;border:1px solid #6fd91d}.message-container message-element.warn{background-color:#ffefc8;color:#9b7400;border:1px solid #ffc107}modal-element{position:absolute;top:50%;left:50%;background-color:white;border-radius:14px;box-shadow:0px 0px 24px -12px black;border:1px solid #929292;height:fit-content;transform:translate(-50%,-50%);padding:12px 18px 18px 18px;font-family:Menlo,Monaco,Consolas,"Courier New",monospace;z-index:99999999999;line-height:24px}modal-element .modal-profile{zoom:0.9;color:#969696;user-select:none;margin-bottom:4px}modal-element .modal-title{font-size:18px;font-weight:bold;user-select:none}modal-element .modal-body{margin:12px 0px;overflow:auto}modal-element .modal-footer{display:flex;white-space:nowrap;justify-content:end;align-items:end}modal-element .modal-footer>*+*{margin-left:12px}modal-element .modal-input{outline:none;padding:2px 8px;margin:0px;background-color:#eef2f7;border-radius:8px;color:black;border:1px solid #ffffff00;width:-webkit-fill-available}modal-element .modal-input::placeholder{color:#bababa}modal-element .modal-input:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}modal-element .modal-input:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}modal-element .modal-input:hover{background-color:#ebeef4}modal-element .modal-cancel-button{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;color:gray;background-color:white;border:1px solid #dcdcdc}modal-element .modal-cancel-button:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}modal-element .modal-cancel-button+modal-element .modal-cancel-button{margin-left:12px}modal-element .modal-cancel-button:hover{background-color:#5e8cff;border-color:#5e8cff}modal-element .modal-cancel-button.danger{background-color:#f56c6c;border-color:#f56c6c;color:white}modal-element .modal-cancel-button.danger:hover{background-color:#f78989;border-color:#f78989}modal-element .modal-cancel-button:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}modal-element .modal-cancel-button:disabled:active{box-shadow:none}modal-element .modal-confirm-button{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease}modal-element .modal-confirm-button:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}modal-element .modal-confirm-button+modal-element .modal-confirm-button{margin-left:12px}modal-element .modal-confirm-button:hover{background-color:#5e8cff;border-color:#5e8cff}modal-element .modal-confirm-button.danger{background-color:#f56c6c;border-color:#f56c6c;color:white}modal-element .modal-confirm-button.danger:hover{background-color:#f78989;border-color:#f78989}modal-element .modal-confirm-button:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}modal-element .modal-confirm-button:disabled:active{box-shadow:none}modal-element.alert .modal-input,modal-element.alert .modal-cancel-button{display:none}modal-element.alert .modal-confirm-button{margin:0}modal-element.prompt .modal-input,modal-element.prompt .modal-cancel-button,modal-element.prompt .modal-confirm-button{display:block}modal-element.confirm .modal-input{display:none}.modal-wrapper{width:100%;height:100%;z-index:9999;position:fixed;top:0px;left:0px;z-index:9999999;background-color:rgba(0,0,0,0.265);color:#636363;font:14px Menlo,Monaco,Consolas,"Courier New",monospace}.pointer{cursor:pointer}.separator{display:flex;align-items:center;text-align:center;padding:4px 0px 8px 0px}.separator::before,.separator::after{content:"";flex:1;border-bottom:1px solid #63636346}.separator:not(:empty)::before{margin-right:0.25em}.separator:not(:empty)::after{margin-left:0.25em}container-element.minimize .body,container-element.minimize header-element .dropdown,container-element.minimize .footer{display:none}container-element.minimize header-element{border-radius:12px;padding-bottom:8px;box-shadow:0px 0px 24px -12px black}.dropdown{position:relative;display:inline-block}.dropdown.active .dropdown-trigger-element{color:#2b67ff}.dropdown-trigger-element{cursor:pointer}.dropdown-content{position:absolute;background-color:#ffffff;overflow:auto;box-shadow:0 6px 16px 0 #00000014,0 3px 6px -4px #0000001f;z-index:1;border:1px solid #e8ecf1;border-radius:12px;padding:4px;min-width:120px;display:block;visibility:hidden;opacity:0;transform:translateY(-6px) scale(0.98);transform-origin:top center;pointer-events:none;transition:opacity 0.15s ease,transform 0.15s ease,visibility 0.15s}.dropdown-content.show{visibility:visible;opacity:1;transform:translateY(0) scale(1);pointer-events:auto}.dropdown-content{cursor:pointer;z-index:999}.dropdown-content .dropdown-option{padding:4px 12px;white-space:nowrap;border-radius:8px;transition:background-color 0.2s ease,color 0.2s ease}.dropdown-content .dropdown-option:hover{background-color:#f5f5f5}.dropdown-content .dropdown-option.active{background-color:rgba(43,103,255,0.1);color:#2b67ff;font-weight:500}.space{display:inline-flex}.config-details{animation:fade-in 0.5s}.config-details label{padding-left:12px}message-element{animation:show 0.5s}script-panel-element>div,script-panel-link,container-element,modal-element{animation:fade-in 0.3s}@keyframes show{0%{transform:translateY(20px);opacity:0}100%{transform:translateY(0);opacity:1}}@keyframes fade-in{0%{opacity:0}100%{opacity:1}}@keyframes fade-out{0%{opacity:1}100%{opacity:0}}.checkbox-label{display:inline-block!important;position:relative;cursor:pointer;font-size:16px;color:#2c3e50}.checkbox-input{position:absolute;opacity:0;width:0;height:0}.checkbox-label::after{content:"";display:inline-block;border-radius:50%;transition:all 0.1s ease;position:relative;margin-left:4px;vertical-align:middle}.checkbox-label::before{content:"\\1f53d";position:absolute;width:0;height:0;right:8px;transition:all 0.1s ease;z-index:2}.checked .checkbox-label::before{content:"\\1f53c"}message-element.message-viewport-top{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;max-width:90vw;animation:message-viewport-top-slide-down 0.25s ease;transition:top 0.2s ease}@keyframes message-viewport-top-slide-down{from{transform:translateX(-50%) translateY(-100%);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}container-element.desktop-layout{background-color:#ffffff;color:#1f1f1f;border:1px solid rgba(0,0,0,0.3);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.16),0 2px 6px rgba(0,0,0,0.08);line-height:1.5;letter-spacing:normal}container-element.desktop-layout .desktop-title-bar{position:relative;display:flex;align-items:stretch;width:100%;height:32px;user-select:none;background:#ececec;box-sizing:border-box;border-top-left-radius:8px;border-top-right-radius:8px;overflow:hidden}container-element.desktop-layout .desktop-title-bar .profile{flex:1;display:flex;align-items:center;min-width:0;margin-right:0;padding:0 10px;font-size:12px;font-weight:normal;color:#1f1f1f;letter-spacing:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:default}container-element.desktop-layout .traffic-lights{display:flex;align-items:center}container-element.desktop-layout .traffic-light{display:flex;align-items:center;justify-content:center;cursor:default;box-sizing:border-box;color:#1f1f1f}container-element.desktop-layout .traffic-light .tl-icon{display:flex;align-items:center;justify-content:center}container-element.desktop-layout .header-menu-bar{display:flex;align-items:center;width:100%;min-height:28px;padding:0 4px;box-sizing:border-box;background:#ffffff;border-top-left-radius:0px;border-top-right-radius:0px}container-element.desktop-layout .header-menu-bar .dropdown-trigger-element{margin:2px 0;border:none;border-radius:0;background:transparent;font-size:12px;font-weight:normal;line-height:20px;color:#1f1f1f;transition:none}container-element.desktop-layout .header-menu-bar .dropdown:hover .dropdown-trigger-element{background:rgba(0,0,0,0.08);color:#1f1f1f}container-element.desktop-layout .header-menu-bar .dropdown.active .dropdown-trigger-element{background:rgba(0,0,0,0.05);border:none;border-radius:0;box-shadow:none;color:#1f1f1f;padding:2px 12px}container-element.desktop-layout .header-menu-bar .dropdown.active .dropdown-trigger-element::before{content:none}container-element.desktop-layout .header-menu-bar .dropdown-content{background:#ffffff;border:1px solid #000000;border-radius:0;box-shadow:2px 4px 10px rgba(0,0,0,0.28);padding:2px 0;min-width:180px;transition:none;transform:none}container-element.desktop-layout .header-menu-bar .dropdown-content.show{transform:none}container-element.desktop-layout .header-menu-bar .dropdown-content .dropdown-option{position:relative;border-radius:0;font-size:12px;line-height:20px;font-weight:normal;color:#1f1f1f;white-space:nowrap;cursor:default;transition:none}container-element.desktop-layout .header-menu-bar .dropdown-content .dropdown-option:hover{background:#0067c0;color:#ffffff}container-element.desktop-layout .header-menu-bar .dropdown-content .dropdown-option.active{background:#0066c036;font-weight:bold}container-element.desktop-layout .header-menu-bar .dropdown-content .dropdown-option.active:hover{background:#0067c0;color:#ffffff}container-element.desktop-layout:not(.desktop-mac-layout) .traffic-lights{margin-left:auto;height:100%}container-element.desktop-layout:not(.desktop-mac-layout) .traffic-light{width:46px;height:100%}container-element.desktop-layout:not(.desktop-mac-layout) .traffic-light:hover{background:rgba(0,0,0,0.06)}container-element.desktop-layout:not(.desktop-mac-layout) .traffic-light:active{background:rgba(0,0,0,0.12)}container-element.desktop-layout:not(.desktop-mac-layout) .traffic-light.tl-close:hover{background:#e81123;color:#ffffff}container-element.desktop-layout:not(.desktop-mac-layout) .traffic-light.tl-close:active{background:#f1707a;color:#ffffff}container-element.desktop-layout.desktop-mac-layout .desktop-title-bar .profile{justify-content:center;text-align:center}container-element.desktop-layout.desktop-mac-layout .traffic-lights{position:absolute;left:10px;top:50%;transform:translateY(-50%);gap:8px}container-element.desktop-layout.desktop-mac-layout .traffic-lights:hover .tl-symbol{opacity:1}container-element.desktop-layout.desktop-mac-layout .traffic-light{width:12px;height:12px;border-radius:50%}container-element.desktop-layout.desktop-mac-layout .traffic-light.tl-close{background:#ff5f57}container-element.desktop-layout.desktop-mac-layout .traffic-light.tl-minimize{background:#febc2e}container-element.desktop-layout.desktop-mac-layout .traffic-light.tl-maximize{background:#28c840}container-element.desktop-layout.desktop-mac-layout .traffic-light .tl-symbol{opacity:0;font-size:10px;font-weight:bold;line-height:14px;color:rgba(0,0,0,0.55);pointer-events:none}container-element .edge-minimize-icon{display:none}container-element.edge-minimize{min-width:unset;width:64px}container-element.edge-minimize header-element{display:none}container-element.edge-minimize .message-container{left:0;transform:none}container-element.edge-minimize .edge-minimize-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;cursor:pointer;user-select:none;touch-action:none}container-element.edge-minimize .edge-minimize-icon svg{width:42px;height:42px}container-element.edge-minimize .edge-minimize-icon .edge-minimize-dot{width:42px;height:42px;border-radius:50%;background:#2b67ff}container-element.edge-minimize .edge-minimize-icon .edge-minimize-version{margin-top:4px;font-size:11px;font-weight:bold;line-height:1;color:black;white-space:nowrap}container-element.edge-minimize.edge-left{border-radius:0 12px 12px 0}container-element.edge-minimize.edge-right{border-radius:12px 0 0 12px}container-element.edge-snapping{transition:left 0.2s ease,top 0.2s ease}.edge-drop-zone{position:fixed;top:0;bottom:0;width:100px;z-index:99998;pointer-events:none;opacity:0;transition:opacity 0.15s ease;display:flex;align-items:center;justify-content:center}.edge-drop-zone .edge-drop-zone-tip{writing-mode:vertical-rl;font-size:20px;font-weight:bold;letter-spacing:6px;color:rgba(43,103,255,0.9);text-shadow:0 0 8px rgba(255,255,255,0.9);user-select:none}.edge-drop-zone.show{opacity:1}.edge-drop-zone.zone-left{left:0;background:linear-gradient(to right,rgba(43,103,255,0.25),transparent);border-right:2px solid rgba(43,103,255,0.6)}.edge-drop-zone.zone-right{right:0;background:linear-gradient(to left,rgba(43,103,255,0.25),transparent);border-left:2px solid rgba(43,103,255,0.6)}a{color:#2b67ff}.base-style-active-form-control:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.base-style-active-form-control:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.base-style-switch:checked{background:#2b67ff}.base-style-button{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease}.base-style-button:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}.base-style-button:hover{background-color:#5e8cff;border-color:#5e8cff}.base-style-button:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.base-style-button-secondary{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;color:#606266;background-color:white;border:1px solid #dcdcdc}.base-style-button-secondary:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}.base-style-button-secondary:hover{background-color:#5e8cff;border-color:#5e8cff}.base-style-button-secondary:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.base-style-button-secondary:hover{color:#2b67ff;border-color:#91b0ff;background-color:rgba(43,103,255,0.06)}header-element .extra-menu-bar .script-panel-link{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;color:#606266;background-color:white;border:1px solid #dcdcdc;padding-bottom:2px;margin-bottom:0px}header-element .extra-menu-bar .script-panel-link:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}header-element .extra-menu-bar .script-panel-link:hover{background-color:#5e8cff;border-color:#5e8cff}header-element .extra-menu-bar .script-panel-link:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}header-element .extra-menu-bar .script-panel-link:hover{color:#2b67ff;border-color:#91b0ff;background-color:rgba(43,103,255,0.06)}header-element .extra-menu-bar .script-panel-link.active{background-color:rgba(43,103,255,0.1);border-color:#2b67ff;color:#2b67ff}header-element .dropdown .dropdown-trigger-element:hover{background-color:#ffffff80;color:#2b67ff}header-element .dropdown.active .dropdown-trigger-element{--tab-border: 1px;--tab-border-color: #e8ecf1;--tab-bg: #ffffff;--tab-radius-limit: 8px;--tab-radius-grad: #0000 calc(69% - var(--tab-border)), var(--tab-border-color) calc(69% - var(--tab-border) + 0.25px), var(--tab-border-color) 69%, var(--tab-bg) calc(69% + 0.25px);--radius-start: radial-gradient(circle at top left, var(--tab-radius-grad));--radius-end: radial-gradient(circle at top right, var(--tab-radius-grad));position:relative;color:#2b67ff;font-weight:600;padding:2px 11px;background-color:var(--tab-bg);border:var(--tab-border) solid var(--tab-border-color);border-bottom:none;border-radius:var(--tab-radius-limit) var(--tab-radius-limit) 0 0;box-shadow:0 1px 0 var(--tab-bg)}.notes{background:rgba(43,103,255,0.06);border-left:4px solid rgba(43,103,255,0.4);border-radius:4px 10px 10px 4px;width:-webkit-fill-available;margin:0px 8px;line-height:26px;letter-spacing:1px}.notes .notes-header .notes-info-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background-color:#2b67ff;color:white;font-size:10px;font-weight:bold;font-style:italic;line-height:1;user-select:none}.configs .configs-body config-element .config-wrapper select:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.configs .configs-body config-element .config-wrapper select:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.configs .configs-body config-element .config-wrapper textarea:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.configs .configs-body config-element .config-wrapper textarea:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.configs .configs-body config-element .config-wrapper input:not([type=button]):focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}.configs .configs-body config-element .config-wrapper input:not([type=button]):focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}.configs .configs-body config-element .config-wrapper input[type=button]{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;width:auto;padding:4px 12px}.configs .configs-body config-element .config-wrapper input[type=button]:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}.configs .configs-body config-element .config-wrapper input[type=button]:hover{background-color:#5e8cff;border-color:#5e8cff}.configs .configs-body config-element .config-wrapper input[type=button]:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.configs .configs-body config-element .config-wrapper input[type=checkbox]:checked{background:#2b67ff}.configs .configs-body config-element .config-wrapper input[type=checkbox],.configs .configs-body config-element .config-wrapper input[type=radio],.configs .configs-body config-element .config-wrapper input[type=range]{accent-color:#2b67ff}.config-provider-container.reset-config{width:100%}.config-provider-container.reset-config input{flex:1 1 auto}.config-provider-container.reset-config button{flex:0 0 24px}.message-container message-element.info{background-color:#d5e1ff;color:#002991;border:1px solid #aac2ff}modal-element .modal-input:focus{border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32)}modal-element .modal-input:focus:not([type=checkbox],[type=radio]){border:1px solid #2b67ff;box-shadow:0px 0px 4px rgba(43,103,255,0.32);background-color:white!important}modal-element .modal-cancel-button{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease;color:gray;background-color:white;border:1px solid #dcdcdc}modal-element .modal-cancel-button:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}modal-element .modal-cancel-button:hover{background-color:#5e8cff;border-color:#5e8cff}modal-element .modal-cancel-button:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}modal-element .modal-confirm-button{appearance:none;-moz-appearance:none;-webkit-appearance:none;border-radius:4px;background-color:#2b67ff;border:1px solid #2b67ff;color:white;cursor:pointer!important;transition:all 0.2s ease}modal-element .modal-confirm-button:active{box-shadow:0px 0px 8px rgba(43,103,255,0.65)}modal-element .modal-confirm-button:hover{background-color:#5e8cff;border-color:#5e8cff}modal-element .modal-confirm-button:disabled{background-color:#abc2ff;border-color:#abc2ff;color:white;cursor:not-allowed!important}.answerer-status-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}.answerer-status-list .answerer-status-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #e8e8e8;border-radius:8px;background-color:#fafafa}.answerer-status-list .answerer-status-item .name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.answerer-status-list .answerer-status-item .status{display:flex;align-items:center;gap:8px;font-size:12px;flex-shrink:0}.answerer-status-list .answerer-status-item .status .latency{color:#8c8c8c}.answerer-status-list .answerer-status-item .status .badge{padding:2px 8px;border-radius:10px}.answerer-status-list .answerer-status-item .status .badge.success{color:#52c41a;background-color:#f6ffed;border:1px solid #b7eb8f}.answerer-status-list .answerer-status-item .status .badge.error{color:#ff4d4f;background-color:#fff1f0;border:1px solid #ffa39e}.answerer-status-list .answerer-status-item .status .badge.timeout{color:#faad14;background-color:#fffbe6;border:1px solid #ffe58f}.answerer-status-list .answerer-status-item .status .badge.disabled{color:#8c8c8c;background-color:#f5f5f5;border:1px solid #d9d9d9}.dropdown.active .dropdown-trigger-element{color:#2b67ff}.dropdown-content .dropdown-option.active{background-color:rgba(43,103,255,0.1);color:#2b67ff;font-weight:500}.search-infos-num{width:26px;margin:2px;height:20px;border-radius:4px;display:inline-block;background-color:white;text-align:center;cursor:pointer;border:1px solid #b6b6b6}.search-infos-num.requested{border:1px solid #789eff;color:#789eff}.search-infos-num.searching{border:1px solid rgba(43,103,255,0.4);border-radius:4px;color:#2b67ff;animation:ocs-searching-pulse 1.2s ease-in-out infinite}@keyframes ocs-searching-pulse{0%,100%{box-shadow:0 0 3px 1px rgba(43,103,255,0.55)}50%{box-shadow:0 0 1px 0px rgba(43,103,255,0.2)}}.search-infos-num.active{background-color:#2b67ff!important;color:white}.search-infos-num.error{border:1px solid #ff8789ed;background-color:#ff6b6ded;color:white}.search-infos-num.finish{background-color:#789eff;border:1px solid #789eff;color:white}search-infos-element{display:block;overflow:auto}search-infos-element .search-result .question{font-weight:bold;max-height:200px;overflow:auto}search-infos-element .search-result .answer{color:#7c7c7c}search-infos-element .search-result .answer code{padding:2px 0px;margin:4px;line-height:22px;color:black}search-infos-element .search-result .answer code+code{padding:2px 0px 2px 8px;border-left:2px solid #d5d5d5}search-infos-element .search-result .search-result-answer-tag{padding:2px 6px;border-radius:2px;font-size:12px;cursor:pointer;margin-right:6px}search-infos-element .search-result .search-result-answer-tag+.search-result-answer-tag{margin-left:4px}search-infos-element .search-result .search-result-answer-tag.blue{color:#2b67ff;background-color:rgba(43,103,255,0.08);border:1px solid rgba(43,103,255,0.4)}search-infos-element .search-result .search-result-answer-tag.green{color:#52c41a;background-color:#f6ffed;border:1px solid #b7eb8f}search-infos-element .search-result .search-result-answer-tag.gray{color:#595959;background-color:#fafafa;border:1px solid #d9d9d9}search-infos-element .search-result .search-result-answer-tag.red{color:#ff4d4f;background-color:#fff1f0;border:1px solid #ffa39e}search-infos-element .search-result .search-result-answer-tag.yellow{color:#faad14;background-color:#fffbe6;border:1px solid #ffe58f}search-infos-element .search-result-question-type{background-color:rgba(43,103,255,0.08);border:1px solid rgba(43,103,255,0.4);color:#2b67ff;margin-right:8px;padding:0px 4px;border-radius:4px}search-infos-element .error{color:#ff6b6ded;display:inline-block;padding-left:12px}.work-result-list{max-height:110px;overflow:auto;padding:4px 0px}.work-result-question-container{position:absolute;width:400px;left:-100%;top:0px;background:white;border:1px solid #cbcbcb;border-radius:4px;box-shadow:0px 0px 12px #d1cfcf;padding:12px}.work-result-question-container .close-search-result{font-size:12px;margin-left:8px;text-decoration:underline;color:gray;cursor:pointer}.search-info-title{border:1px solid #e1e1e1;border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:20px;overflow:auto}.search-info-title .title-content{max-height:200px;overflow:auto}.alert-info-wrapper{margin-bottom:8px;margin-top:8px}.alert-info-wrapper .result-info{padding:6px;text-align:center;border-radius:6px}.alert-info-wrapper .unresolved,.alert-info-wrapper .no-answer{color:#a1a1a1;background-color:#f7f7f7}.alert-info-wrapper .warn{color:#d48806;background-color:#fffbe6;border:1px solid #ffe58f}.alert-info-wrapper .error{color:#ff4d4f;background-color:#fff1f0;border:1px solid #ffa39e}.user-guide>li{padding:4px 0px}.copy,.question-title-extra-btn{margin-left:4px;padding:2px 4px;border-radius:2px;box-shadow:0 0 4px #b1b1b1;cursor:pointer!important;font-weight:normal;font-size:12px}.console{max-height:300px;max-width:400px;overflow:auto;background-color:#292929;padding:12px 6px;color:#ececec;font-size:12px}.console .item{padding:3px 0px;border-radius:2px}.console .item .time{color:#757575}.console .item .info{background-color:rgba(43,103,255,0.64)}.console .item .warn{background-color:#ffc107db}.console .item .error{background-color:#f36c71cc}.console .item .debug,.console .item .log{background-color:#9e9e9ec4}.console *::selection{background-color:#ffffff6b}.markdown{max-width:400px;max-height:50vh;overflow:auto}.markdown code{padding:2px 4px;background-color:#f0f0f0;border-radius:6px;font-size:12px}.markdown blockquote{padding:4px 4px 4px 12px;margin:0px;color:#b5b5b5;border-left:#ababab 2px solid}.markdown blockquote p{margin:0px}.markdown h1,.markdown h2,.markdown h3,.markdown h4,.markdown h5,.markdown h6,.markdown p{margin:8px 0px}@keyframes show{0%{transform:translateY(20px);opacity:0}100%{transform:translateY(0);opacity:1}}@keyframes fade-in{0%{opacity:0}100%{opacity:1}}@keyframes fade-out{0%{opacity:1}100%{opacity:0}}header-element .profile{gap:8px}modal-element .modal-cancel-button:hover{color:white}.accordion-card{border:1px solid #e3e8ee;border-radius:8px;background-color:#fff;margin-bottom:8px;overflow:hidden;transition:box-shadow 0.2s ease,border-color 0.2s ease}.accordion-card:hover{border-color:#b6c6dd;box-shadow:0 2px 8px rgba(31,35,41,0.08)}.accordion-card-header{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;transition:background-color 0.15s ease}.accordion-card-header:hover{background-color:#f5f8fb}.accordion-card-spacer{flex:1}.accordion-card-chevron{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;color:#9aa4b2;border-radius:4px;transition:transform 0.2s ease;transform:rotate(-90deg)}.accordion-card.expanded .accordion-card-chevron{transform:rotate(0deg)}.accordion-card-body{display:none;border-top:1px solid #eef2f7;background-color:#f8fafc;padding:8px 12px;max-height:300px;overflow:auto}.accordion-card.expanded .accordion-card-body{display:block}.aw-card-name{font-weight:600;font-size:14px;color:#1f2329;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity 0.2s ease}.aw-card.disabled .aw-card-name{opacity:0.45}.aw-card-badge{flex:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:18px;color:#5a6b85;background-color:#eef2f7;border-radius:999px;padding:0 8px}.aw-card-home{flex:none;text-decoration:none;font-size:13px;line-height:1}.aw-card-home.no-home{opacity:0.4;cursor:default}.aw-card-status-group{display:inline-flex;align-items:center;gap:6px;flex:none}.aw-card-status{flex:none;font-size:11px;line-height:18px;padding:0 8px;border-radius:999px;background-color:#eef2f7;color:#5a6b85;white-space:nowrap}.aw-card-status.probing{color:#9aa4b2}.aw-card-status.success{background-color:#e8f7ee;color:#2e7d4f}.aw-card-status.error,.aw-card-status.invalid{background-color:#fdeeee;color:#c0392b}.aw-card-status.timeout{background-color:#fdf3e5;color:#b26a00}.aw-card-status.disabled{background-color:#eef2f7;color:#8a94a6}.aw-card-status.latency{background-color:#eef2f7;color:#5a6b85}.aw-card-rows{list-style:none;padding:0;margin:0}.aw-card-row{display:flex;align-items:flex-start;line-height:22px;font-size:13px}.aw-card-label{flex:none;width:64px;margin-right:8px;color:#8a94a6}.aw-card-value{word-break:break-all;color:#1f2329}.aw-section-header{margin-top:12px;margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.aw-section-copy{padding:2px 8px;font-size:12px;margin-left:auto}.aw-connect-hero{text-align:center;padding:20px 16px;background-color:#f6f8fb;border:1px solid #eef2f7;border-radius:12px;margin-bottom:16px}.aw-connect-hero-icon{font-size:28px;line-height:1;margin-bottom:8px}.aw-connect-hero-title{font-size:18px;font-weight:700;color:#1f2329;margin-bottom:6px}.aw-connect-hero-subtitle{font-size:13px;color:#5a6b85;line-height:18px}.aw-connect-hero-extra{font-size:13px;color:#5a6b85;line-height:18px;margin-top:6px}.aw-connect-hero-extra b{color:#1f2329}.aw-steps{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0}.aw-step{display:flex;align-items:center;gap:4px;font-size:12px;color:#5a6b85}.aw-step-num{flex:none;width:16px;height:16px;border-radius:50%;background-color:#2b67ff;color:#fff;font-size:11px;line-height:16px;text-align:center}.aw-step-arrow{color:#c1c9d4;font-size:12px}.aw-connect-status{display:none;padding:10px 14px;border-radius:8px;border:1px solid transparent;font-size:13px;line-height:20px;text-align:center;margin-bottom:12px}.aw-connect-status.info{display:block;background-color:#eef4ff;border-color:#c9d9ff;color:#3f5de0}.aw-connect-status.success{display:block;background-color:#e8f7ee;border-color:#b7e3c7;color:#2e7d4f}.aw-connect-status.error{display:block;background-color:#fdeeee;border-color:#f5c6c6;color:#c0392b}.aw-connect-btn{display:inline-flex;align-items:center;justify-content:center;padding:4px 12px;font-size:14px;font-weight:600;color:#fff;background-color:#2b67ff;border:none;border-radius:4px;cursor:pointer;transition:background-color 0.15s ease,opacity 0.15s ease}.aw-connect-btn:hover:not(:disabled){background-color:#5e8cff}.aw-connect-btn:disabled{opacity:0.75;cursor:not-allowed}.aw-connect-btn.lg{padding:8px 24px;font-size:15px}.aw-method-cards{display:flex;gap:12px;margin-bottom:12px}.aw-method-card{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#ffffff 0%,#f1f4f8 100%);border:1px solid #dfe5ec;border-radius:10px;cursor:pointer;user-select:none;box-shadow:0 3px 0 #d3dae3,0 6px 12px rgba(31,35,41,0.06);transition:transform 0.12s ease,box-shadow 0.12s ease,border-color 0.15s ease,background 0.15s ease}.aw-method-card:hover{transform:translateY(-2px);border-color:#91b0ff;box-shadow:0 5px 0 #d3dae3,0 12px 20px rgba(31,35,41,0.1)}.aw-method-card:hover .aw-method-card-title{color:#2b67ff}.aw-method-card:active{transform:translateY(1px);box-shadow:0 1px 0 #d3dae3,0 3px 6px rgba(31,35,41,0.08)}.aw-method-card.primary{background:linear-gradient(180deg,#5484ff 0%,#2b67ff 100%);border-color:#2b67ff;box-shadow:0 3px 0 #0040e3,0 6px 14px rgba(43,103,255,0.3)}.aw-method-card.primary .aw-method-card-title{color:#fff}.aw-method-card.primary .aw-method-card-desc{color:rgba(255,255,255,0.78)}.aw-method-card.primary:hover{background:linear-gradient(180deg,#729aff 0%,#3a72ff 100%);border-color:#3a72ff;box-shadow:0 5px 0 #0040e3,0 12px 22px rgba(43,103,255,0.38)}.aw-method-card.primary:hover .aw-method-card-title{color:#fff}.aw-method-card.primary:active{transform:translateY(1px);box-shadow:0 1px 0 #0040e3,0 3px 6px rgba(43,103,255,0.25)}.aw-method-card-icon{font-size:22px;flex:none;filter:drop-shadow(0 1px 1px rgba(31,35,41,0.25))}.aw-method-card-body{min-width:0}.aw-method-card-title{font-size:13px;font-weight:600;line-height:18px;transition:color 0.15s ease}.aw-method-card-desc{font-size:12px;color:#969696;line-height:16px;margin-top:2px;word-break:break-all}.aw-method-card-link{color:#2b67ff}@keyframes ocs-spin{to{transform:rotate(360deg)}}.aw-spin{animation:ocs-spin 0.8s linear infinite;margin-right:6px}.aw-deviceflow-panel{padding:12px 14px;margin-bottom:12px;border:1px solid #c9d9ff;border-radius:8px;background-color:#f5f8ff;text-align:center}.aw-deviceflow-title{font-size:13px;color:#5a6b85;margin-bottom:8px}.aw-deviceflow-code-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}.aw-deviceflow-code{font-family:Consolas,Monaco,monospace;font-size:24px;font-weight:700;letter-spacing:3px;color:#2b67ff;background-color:#fff;border:1px dashed #c9d9ff;border-radius:6px;padding:4px 14px;user-select:all}.aw-deviceflow-actions{display:flex;align-items:center;justify-content:center;gap:12px}.aw-deviceflow-countdown{font-size:12px;color:#969696}.script-panel-link{animation:ocs-menu-fade-in 0.3s ease both;transition:opacity 0.25s ease,background-color 0.25s ease,color 0.25s ease,box-shadow 0.25s ease,transform 0.25s ease}.script-panel-link:hover{opacity:0.85}.script-panel-link.active{transition:opacity 0.25s ease,background-color 0.25s ease,color 0.25s ease,box-shadow 0.25s ease}@keyframes ocs-menu-fade-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}.search-infos-help{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:4px;border-radius:50%;border:1px solid #c1c9d4;color:#9aa4b2;font-weight:bold;cursor:help;user-select:none}.search-infos-help:hover{border-color:#2b67ff;color:#2b67ff}.work-control-panel{display:flex;margin:12px 0px}.text-secondary{color:#606266;font-size:12px}`;
@@ -110,10 +111,61 @@ const xeitAiSettings = (() => {
     apiKey: ""
   });
 
+  const providerHomepages = Object.freeze({
+    deepseek: "https://platform.deepseek.com",
+    openai: "https://platform.openai.com",
+    qwen: "https://bailian.console.aliyun.com",
+    zhipu: "https://open.bigmodel.cn",
+    moonshot: "https://platform.moonshot.cn",
+    siliconflow: "https://cloud.siliconflow.cn",
+    ark: "https://console.volcengine.com/ark",
+    qianfan: "https://qianfan.cloud.baidu.com",
+    hunyuan: "https://cloud.tencent.com/product/hunyuan",
+    spark: "https://xinghuo.xfyun.cn",
+    minimax: "https://platform.minimaxi.com",
+    stepfun: "https://platform.stepfun.com",
+    yi: "https://platform.lingyiwanwu.com",
+    baichuan: "https://platform.baichuan-ai.com",
+    sensenova: "https://console.sensecore.cn",
+    gemini: "https://aistudio.google.com",
+    xai: "https://console.x.ai",
+    mistral: "https://console.mistral.ai",
+    groq: "https://console.groq.com",
+    openrouter: "https://openrouter.ai",
+    together: "https://api.together.xyz",
+    ollama: "https://ollama.com",
+    lmstudio: "https://lmstudio.ai"
+  });
+
+  function isLoopbackHost(hostname) {
+    return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(String(hostname || "").toLowerCase());
+  }
+
+  function allowsEmptyKey(config, endpoint) {
+    if (config && (config.provider === "ollama" || config.provider === "lmstudio")) return true;
+    try {
+      const url = endpoint || new URL(config && config.baseUrl ? config.baseUrl : "");
+      return isLoopbackHost(url.hostname);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function providerHomepage(providerId, endpoint) {
+    if (providerId && Object.hasOwn(providerHomepages, providerId)) {
+      return providerHomepages[providerId];
+    }
+    try {
+      return endpoint ? endpoint.origin : "https://github.com/hl243163-rgb/xeit-ai";
+    } catch (_) {
+      return "https://github.com/hl243163-rgb/xeit-ai";
+    }
+  }
+
   function validateEndpoint(baseUrl) {
     let url;
     try { url = new URL(baseUrl); } catch (_) { throw new Error("请填写有效的 Base URL"); }
-    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    const loopback = isLoopbackHost(url.hostname);
     if (url.username || url.password || url.search || url.hash ||
         (url.protocol !== "https:" && !(url.protocol === "http:" && loopback))) {
       throw new Error("Base URL 须使用 HTTPS，本机服务可用 HTTP，地址中不能包含凭据、参数或锚点");
@@ -137,13 +189,13 @@ const xeitAiSettings = (() => {
   }
 
   function load() {
+    removePageCopy();
     const config = { ...defaults, presets: Object.create(null) };
     try {
       const raw = GM_getValue(storageKey, "");
       if (!raw) return config;
       const saved = typeof raw === "string" ? JSON.parse(raw) : raw;
       if (!saved || typeof saved !== "object" || Array.isArray(saved)) return config;
-      removePageCopy();
       for (const key of Object.keys(defaults)) {
         if (Object.hasOwn(saved, key)) config[key] = saved[key];
       }
@@ -200,7 +252,7 @@ const xeitAiSettings = (() => {
     return answerText(json);
   }
 
-  return { defaults, load, save, validateEndpoint, temperature, maxTokens, payload, testResponse };
+  return { defaults, load, save, validateEndpoint, isLoopbackHost, allowsEmptyKey, providerHomepage, temperature, maxTokens, payload, testResponse };
 })();
 
 (function(global2, factory) {
@@ -265,7 +317,7 @@ Object.defineProperty(elements$1,"__esModule",{value:true});elements$1.$elements
 // ── [模块] npm包: easy-us/lib/utils/tampermonkey.js ──
 Object.defineProperty(exports3,"__esModule",{value:true});exports3.$gm=void 0;exports3.$gm={unsafeWindow:typeof globalThis.unsafeWindow==="undefined"?globalThis.window:globalThis.unsafeWindow,isInGMContext(){return typeof GM_info!=="undefined"},getInfos(){return typeof GM_info==="undefined"?void 0:GM_info},getTab(callback){return typeof GM_getTab==="undefined"?void 0:GM_getTab(callback)},notification(content,options){var _a;const{onclick,ondone,important,duration=30,silent=true,extraTitle=""}=options||{};const{icon,name}=((_a=exports3.$gm.getInfos())===null||_a===void 0?void 0:_a.script)||{};GM_notification({title:name+(extraTitle?"-"+extraTitle:""),text:content,image:icon||"",highlight:important,onclick,ondone,silent,timeout:duration*1e3})},getMetadataFromScriptHead(key){var _a,_b;const metadataString=(_a=this.getInfos())===null||_a===void 0?void 0:_a.scriptMetaStr;if(!metadataString){return[]}else{const metadata=((_b=metadataString.match(/\/\/\s+==UserScript==([\s\S]+)\/\/\s+==\/UserScript==/))===null||_b===void 0?void 0:_b[1])||"";const metadataList=(metadata.match(/\/\/\s+@(.+?)\s+(.*?)(?:\n|$)/g)||[]).map(line=>{const words=line.match(/[\S]+/g)||[];return{key:(words[1]||"").replace("@",""),value:words.slice(2).join(" ")}});return metadataList.filter(l=>l.key===key).map(l=>l.value)}}}})(tampermonkey);
 // ── [模块] npm包: easy-us/lib/utils/ui.js ──
-Object.defineProperty(ui,"__esModule",{value:true});ui.$ui=void 0;const common_1$4=common;const dom_1$7=dom;const elements_1$2=elements$1;const tampermonkey_1$1=tampermonkey;function getPageZoom(){const zoom=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("zoom")||"1");return Number.isFinite(zoom)&&zoom>0?zoom:1}const notesListenerBoundScripts=new WeakSet;let activeTooltipHide;ui.$ui={tooltip(target,position){target.setAttribute("data-title",target.title);if(tampermonkey_1$1.$gm.isInGMContext()){target.removeAttribute("title")}const container2=()=>elements_1$2.$elements.tooltipContainer;const isVisible=()=>{var _a;return(_a=container2())===null||_a===void 0?void 0:_a.classList.contains("show")};let showTimer;let autoHideTimer;let lastTouchTime=0;const computePlacement=()=>{const el=container2();if(!el){return}const zoom=getPageZoom();const margin=8;const rect=target.getBoundingClientRect();const tipRect=el.getBoundingClientRect();const vw=document.documentElement.clientWidth;const vh=document.documentElement.clientHeight;let placement=(position===null||position===void 0?void 0:position.startsWith("top"))?"top":"bottom";const fits=placement==="bottom"?rect.bottom+margin+tipRect.height<=vh-margin:rect.top-margin-tipRect.height>=margin;if(!fits){placement=placement==="bottom"?"top":"bottom"}const top2=placement==="bottom"?rect.bottom+margin:rect.top-margin-tipRect.height;const align=(position===null||position===void 0?void 0:position.endsWith("left"))?"left":(position===null||position===void 0?void 0:position.endsWith("right"))?"right":"center";let left;if(align==="left"){left=rect.left}else if(align==="right"){left=rect.right-tipRect.width}else{left=rect.left+rect.width/2-tipRect.width/2}left=Math.max(margin,Math.min(left,vw-margin-tipRect.width));const arrowLeft=Math.max(6,Math.min(rect.left+rect.width/2-left-4,tipRect.width-14));el.classList.remove("tooltip-top","tooltip-bottom");el.classList.add(placement==="bottom"?"tooltip-bottom":"tooltip-top");el.style.setProperty("--tooltip-arrow-left",arrowLeft+"px");el.style.top=top2/zoom+"px";el.style.left=left/zoom+"px"};const onScrollOrResize=()=>{if(!target.isConnected){hide();return}computePlacement()};const onDocumentMouseOver=e=>{if(!target.contains(e.target)){hide()}};const onDocumentTouchStart=e=>{const el=container2();const path=e.composedPath();if(!path.includes(target)&&!(el&&path.includes(el))){hide()}};const bindWhileVisible=()=>{window.addEventListener("scroll",onScrollOrResize,true);window.addEventListener("resize",onScrollOrResize);document.addEventListener("mouseover",onDocumentMouseOver,true);document.addEventListener("touchstart",onDocumentTouchStart,true)};const unbindWhileVisible=()=>{window.removeEventListener("scroll",onScrollOrResize,true);window.removeEventListener("resize",onScrollOrResize);document.removeEventListener("mouseover",onDocumentMouseOver,true);document.removeEventListener("touchstart",onDocumentTouchStart,true)};const show=()=>{const el=container2();const dataTitle=target.getAttribute("data-title");if(!el||!dataTitle){hide();return}el.innerHTML=dataTitle.split("\n").join("<br>")||"";el.__owner=target;computePlacement();void el.offsetWidth;el.classList.add("show");bindWhileVisible();activeTooltipHide=()=>hide()};function hide(owner){const el=container2();if(!el){return}if(owner&&el.__owner!==owner){return}el.classList.remove("show");el.__owner=void 0;clearTimeout(autoHideTimer);unbindWhileVisible();activeTooltipHide=void 0}target.addEventListener("mouseenter",()=>{if(Date.now()-lastTouchTime<500){return}clearTimeout(showTimer);showTimer=setTimeout(show,100)});target.addEventListener("mouseleave",()=>{clearTimeout(showTimer);hide(target)});target.addEventListener("click",show);target.addEventListener("blur",()=>hide(target));target.addEventListener("touchstart",()=>{var _a;lastTouchTime=Date.now();clearTimeout(autoHideTimer);if(isVisible()&&((_a=container2())===null||_a===void 0?void 0:_a.__owner)===target){hide(target)}else{show();autoHideTimer=setTimeout(()=>hide(target),3e3)}});return target},hideTooltip(){const el=elements_1$2.$elements.tooltipContainer;if(!el){return}if(activeTooltipHide){activeTooltipHide()}else{el.classList.remove("show");el.__owner=void 0}},scriptPanel(script2,store2,opts){var _a,_b,_c,_d;const scriptPanel=(0,dom_1$7.h)("script-panel-element",{name:script2.name});const notesExpandedKey=`_notes_expanded_${script2.fullName()}`;scriptPanel.setNotesExpanded(store2.get(notesExpandedKey,true));scriptPanel.notesHeader.addEventListener("click",()=>{const expanded=!scriptPanel.isNotesExpanded();scriptPanel.setNotesExpanded(expanded);store2.set(notesExpandedKey,expanded)});scriptPanel.notesHeader.title="\u70B9\u51FB\u6536\u7F29 / \u5C55\u5F00";this.tooltip(scriptPanel.notesHeader);const updateNotesVisibility=content=>{scriptPanel.notesContainer.style.display=(content===null||content===void 0?void 0:content.trim())?"":"none"};if(!notesListenerBoundScripts.has(script2)){notesListenerBoundScripts.add(script2);script2.onConfigChange("notes",()=>{var _a2;const panel=script2.panel;if(panel){panel.notesBody.innerHTML=script2.cfg.notes||"";panel.notesContainer.style.display=((_a2=script2.cfg.notes)===null||_a2===void 0?void 0:_a2.trim())?"":"none"}})}script2.panel=scriptPanel;scriptPanel.notesBody.innerHTML=((_b=(_a=script2.configs)===null||_a===void 0?void 0:_a.notes)===null||_b===void 0?void 0:_b.defaultValue)||"";updateNotesVisibility((_d=(_c=script2.configs)===null||_c===void 0?void 0:_c.notes)===null||_d===void 0?void 0:_d.defaultValue);let configs=Object.create({});const elList=[];for(const key in script2.configs){if(Object.prototype.hasOwnProperty.call(script2.configs,key)){const cfg=script2.configs[key];if(cfg.separator){elList.push(this.configsArea(this.configs(script2.namespace,store2,configs||{},opts===null||opts===void 0?void 0:opts.onload,script2)));elList.push((0,dom_1$7.h)("div",{className:"separator",style:{margin:"0px 8px"}},cfg.separator));configs=Object.create({})}configs[key]=cfg}}if(Object.keys(configs).length>0){elList.push(this.configsArea(this.configs(script2.namespace,store2,configs||{},opts===null||opts===void 0?void 0:opts.onload,script2)))}scriptPanel.configsContainer.replaceChildren(...elList);return scriptPanel},configsArea(configElements){const configsContainer=(0,dom_1$7.h)("div",{className:"configs card"});const configsBody=(0,dom_1$7.h)("div",{className:"configs-body"});configsBody.append(...Object.entries(configElements).map(([key,el])=>el));configsContainer.append(configsBody);return configsContainer},configs(namespace,store2,configs,onload,script2){const resolveSlot=(slot,element)=>typeof slot==="function"?slot.call(script2,script2===null||script2===void 0?void 0:script2.cfg,element):slot;const elements2=Object.create({});for(const key in configs){if(Object.prototype.hasOwnProperty.call(configs,key)){const config2=configs[key];if(config2.label!==void 0){const element=(0,dom_1$7.h)("config-element",{key:common_1$4.$.namespaceKey(namespace,key),tag:config2.tag,sync:config2.sync,attrs:config2.attrs,_onload:function(el){var _a;(_a=config2.onload)===null||_a===void 0?void 0:_a.call(this,el);onload===null||onload===void 0?void 0:onload(el)},defaultValue:config2.defaultValue,options:config2.options,showIf:config2.showIf,elementClassName:config2.elementClassName,labelClassName:config2.labelClassName,providerClassName:config2.providerClassName,enableForAttribute:config2.enableForAttribute});element.prefixSlotElement=resolveSlot(config2.prefixSlot,element);element.suffixSlotElement=resolveSlot(config2.suffixSlot,element);element.store=store2;element.label.textContent=config2.label;elements2[key]=element}}}return elements2},notes(lines,tag="ul"){return(0,dom_1$7.h)(tag,lines.map(line=>(0,dom_1$7.h)("li",Array.isArray(line)?line.map(node=>typeof node==="string"?(0,dom_1$7.h)("div",{innerHTML:node}):node):[typeof line==="string"?(0,dom_1$7.h)("div",{innerHTML:line}):line])))},copy(name,value){return(0,dom_1$7.h)("span","\u{1F4C4}"+name,btn=>{btn.className="copy";btn.addEventListener("click",()=>{btn.innerText="\u5DF2\u590D\u5236\u221A";navigator.clipboard.writeText(value);setTimeout(()=>{btn.innerText="\u{1F4C4}"+name},500)})})},preventText(opts){const{name,delay=3,autoRemove=true,ondefault,onprevent}=opts;const span=(0,dom_1$7.h)("span",name);span.style.textDecoration="underline";span.style.cursor="pointer";span.onclick=()=>{clearTimeout(id);if(autoRemove){span.remove()}onprevent===null||onprevent===void 0?void 0:onprevent(span)};const id=setTimeout(()=>{if(autoRemove){span.remove()}ondefault(span)},delay*1e3);return span},space(children,options){return(0,dom_1$7.h)("div",{className:"space"},div=>{var _a,_b,_c;for(let index=0;index<children.length;index++){const child=(0,dom_1$7.h)("span",{className:"space-item"},[children[index]]);child.style.display="inline-block";const x=(_a=options===null||options===void 0?void 0:options.x)!==null&&_a!==void 0?_a:12;const y=(_b=options===null||options===void 0?void 0:options.y)!==null&&_b!==void 0?_b:0;if(index>0){child.style.marginLeft=x/2+"px";child.style.marginRight=x/2+"px";child.style.marginTop=y/2+"px";child.style.marginBottom=y/2+"px"}else{child.style.marginRight=x/2+"px";child.style.marginBottom=y/2+"px"}div.append(child);if(index!==children.length-1){div.append((0,dom_1$7.h)("span",[(_c=options===null||options===void 0?void 0:options.separator)!==null&&_c!==void 0?_c:" "]))}}})},button(text2,attrs,handler){return(0,dom_1$7.h)("input",Object.assign({type:"button"},attrs),function(btn){btn.value=text2||"";btn.classList.add("base-style-button");handler===null||handler===void 0?void 0:handler.apply(this,[btn])})}};(function(exports3){
+Object.defineProperty(ui,"__esModule",{value:true});ui.$ui=void 0;const common_1$4=common;const dom_1$7=dom;const elements_1$2=elements$1;const tampermonkey_1$1=tampermonkey;function getPageZoom(){const zoom=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("zoom")||"1");return Number.isFinite(zoom)&&zoom>0?zoom:1}const notesListenerBoundScripts=new WeakSet;let activeTooltipHide;ui.$ui={tooltip(target,position){target.setAttribute("data-title",target.title);if(tampermonkey_1$1.$gm.isInGMContext()){target.removeAttribute("title")}const container2=()=>elements_1$2.$elements.tooltipContainer;const isVisible=()=>{var _a;return(_a=container2())===null||_a===void 0?void 0:_a.classList.contains("show")};let showTimer;let autoHideTimer;let lastTouchTime=0;const computePlacement=()=>{const el=container2();if(!el){return}const zoom=getPageZoom();const margin=8;const rect=target.getBoundingClientRect();const tipRect=el.getBoundingClientRect();const vw=document.documentElement.clientWidth;const vh=document.documentElement.clientHeight;let placement=(position===null||position===void 0?void 0:position.startsWith("top"))?"top":"bottom";const fits=placement==="bottom"?rect.bottom+margin+tipRect.height<=vh-margin:rect.top-margin-tipRect.height>=margin;if(!fits){placement=placement==="bottom"?"top":"bottom"}const top2=placement==="bottom"?rect.bottom+margin:rect.top-margin-tipRect.height;const align=(position===null||position===void 0?void 0:position.endsWith("left"))?"left":(position===null||position===void 0?void 0:position.endsWith("right"))?"right":"center";let left;if(align==="left"){left=rect.left}else if(align==="right"){left=rect.right-tipRect.width}else{left=rect.left+rect.width/2-tipRect.width/2}left=Math.max(margin,Math.min(left,vw-margin-tipRect.width));const arrowLeft=Math.max(6,Math.min(rect.left+rect.width/2-left-4,tipRect.width-14));el.classList.remove("tooltip-top","tooltip-bottom");el.classList.add(placement==="bottom"?"tooltip-bottom":"tooltip-top");el.style.setProperty("--tooltip-arrow-left",arrowLeft+"px");el.style.top=top2/zoom+"px";el.style.left=left/zoom+"px"};const onScrollOrResize=()=>{if(!target.isConnected){hide();return}computePlacement()};const onDocumentMouseOver=e=>{if(!target.contains(e.target)){hide()}};const onDocumentTouchStart=e=>{const el=container2();const path=e.composedPath();if(!path.includes(target)&&!(el&&path.includes(el))){hide()}};const bindWhileVisible=()=>{window.addEventListener("scroll",onScrollOrResize,true);window.addEventListener("resize",onScrollOrResize);document.addEventListener("mouseover",onDocumentMouseOver,true);document.addEventListener("touchstart",onDocumentTouchStart,true)};const unbindWhileVisible=()=>{window.removeEventListener("scroll",onScrollOrResize,true);window.removeEventListener("resize",onScrollOrResize);document.removeEventListener("mouseover",onDocumentMouseOver,true);document.removeEventListener("touchstart",onDocumentTouchStart,true)};const show=()=>{const el=container2();const dataTitle=target.getAttribute("data-title");if(!el||!dataTitle){hide();return}el.innerHTML=String(dataTitle).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").split("\n").join("<br>")||"";el.__owner=target;computePlacement();void el.offsetWidth;el.classList.add("show");bindWhileVisible();activeTooltipHide=()=>hide()};function hide(owner){const el=container2();if(!el){return}if(owner&&el.__owner!==owner){return}el.classList.remove("show");el.__owner=void 0;clearTimeout(autoHideTimer);unbindWhileVisible();activeTooltipHide=void 0}target.addEventListener("mouseenter",()=>{if(Date.now()-lastTouchTime<500){return}clearTimeout(showTimer);showTimer=setTimeout(show,100)});target.addEventListener("mouseleave",()=>{clearTimeout(showTimer);hide(target)});target.addEventListener("click",show);target.addEventListener("blur",()=>hide(target));target.addEventListener("touchstart",()=>{var _a;lastTouchTime=Date.now();clearTimeout(autoHideTimer);if(isVisible()&&((_a=container2())===null||_a===void 0?void 0:_a.__owner)===target){hide(target)}else{show();autoHideTimer=setTimeout(()=>hide(target),3e3)}});return target},hideTooltip(){const el=elements_1$2.$elements.tooltipContainer;if(!el){return}if(activeTooltipHide){activeTooltipHide()}else{el.classList.remove("show");el.__owner=void 0}},scriptPanel(script2,store2,opts){var _a,_b,_c,_d;const scriptPanel=(0,dom_1$7.h)("script-panel-element",{name:script2.name});const notesExpandedKey=`_notes_expanded_${script2.fullName()}`;scriptPanel.setNotesExpanded(store2.get(notesExpandedKey,true));scriptPanel.notesHeader.addEventListener("click",()=>{const expanded=!scriptPanel.isNotesExpanded();scriptPanel.setNotesExpanded(expanded);store2.set(notesExpandedKey,expanded)});scriptPanel.notesHeader.title="\u70B9\u51FB\u6536\u7F29 / \u5C55\u5F00";this.tooltip(scriptPanel.notesHeader);const updateNotesVisibility=content=>{scriptPanel.notesContainer.style.display=(content===null||content===void 0?void 0:content.trim())?"":"none"};if(!notesListenerBoundScripts.has(script2)){notesListenerBoundScripts.add(script2);script2.onConfigChange("notes",()=>{var _a2;const panel=script2.panel;if(panel){panel.notesBody.innerHTML=script2.cfg.notes||"";panel.notesContainer.style.display=((_a2=script2.cfg.notes)===null||_a2===void 0?void 0:_a2.trim())?"":"none"}})}script2.panel=scriptPanel;scriptPanel.notesBody.innerHTML=((_b=(_a=script2.configs)===null||_a===void 0?void 0:_a.notes)===null||_b===void 0?void 0:_b.defaultValue)||"";updateNotesVisibility((_d=(_c=script2.configs)===null||_c===void 0?void 0:_c.notes)===null||_d===void 0?void 0:_d.defaultValue);let configs=Object.create({});const elList=[];for(const key in script2.configs){if(Object.prototype.hasOwnProperty.call(script2.configs,key)){const cfg=script2.configs[key];if(cfg.separator){elList.push(this.configsArea(this.configs(script2.namespace,store2,configs||{},opts===null||opts===void 0?void 0:opts.onload,script2)));elList.push((0,dom_1$7.h)("div",{className:"separator",style:{margin:"0px 8px"}},cfg.separator));configs=Object.create({})}configs[key]=cfg}}if(Object.keys(configs).length>0){elList.push(this.configsArea(this.configs(script2.namespace,store2,configs||{},opts===null||opts===void 0?void 0:opts.onload,script2)))}scriptPanel.configsContainer.replaceChildren(...elList);return scriptPanel},configsArea(configElements){const configsContainer=(0,dom_1$7.h)("div",{className:"configs card"});const configsBody=(0,dom_1$7.h)("div",{className:"configs-body"});configsBody.append(...Object.entries(configElements).map(([key,el])=>el));configsContainer.append(configsBody);return configsContainer},configs(namespace,store2,configs,onload,script2){const resolveSlot=(slot,element)=>typeof slot==="function"?slot.call(script2,script2===null||script2===void 0?void 0:script2.cfg,element):slot;const elements2=Object.create({});for(const key in configs){if(Object.prototype.hasOwnProperty.call(configs,key)){const config2=configs[key];if(config2.label!==void 0){const element=(0,dom_1$7.h)("config-element",{key:common_1$4.$.namespaceKey(namespace,key),tag:config2.tag,sync:config2.sync,attrs:config2.attrs,_onload:function(el){var _a;(_a=config2.onload)===null||_a===void 0?void 0:_a.call(this,el);onload===null||onload===void 0?void 0:onload(el)},defaultValue:config2.defaultValue,options:config2.options,showIf:config2.showIf,elementClassName:config2.elementClassName,labelClassName:config2.labelClassName,providerClassName:config2.providerClassName,enableForAttribute:config2.enableForAttribute});element.prefixSlotElement=resolveSlot(config2.prefixSlot,element);element.suffixSlotElement=resolveSlot(config2.suffixSlot,element);element.store=store2;element.label.textContent=config2.label;elements2[key]=element}}}return elements2},notes(lines,tag="ul"){return(0,dom_1$7.h)(tag,lines.map(line=>(0,dom_1$7.h)("li",Array.isArray(line)?line.map(node=>typeof node==="string"?(0,dom_1$7.h)("div",{innerHTML:node}):node):[typeof line==="string"?(0,dom_1$7.h)("div",{innerHTML:line}):line])))},copy(name,value){return(0,dom_1$7.h)("span","\u{1F4C4}"+name,btn=>{btn.className="copy";btn.addEventListener("click",()=>{btn.innerText="\u5DF2\u590D\u5236\u221A";navigator.clipboard.writeText(value);setTimeout(()=>{btn.innerText="\u{1F4C4}"+name},500)})})},preventText(opts){const{name,delay=3,autoRemove=true,ondefault,onprevent}=opts;const span=(0,dom_1$7.h)("span",name);span.style.textDecoration="underline";span.style.cursor="pointer";span.onclick=()=>{clearTimeout(id);if(autoRemove){span.remove()}onprevent===null||onprevent===void 0?void 0:onprevent(span)};const id=setTimeout(()=>{if(autoRemove){span.remove()}ondefault(span)},delay*1e3);return span},space(children,options){return(0,dom_1$7.h)("div",{className:"space"},div=>{var _a,_b,_c;for(let index=0;index<children.length;index++){const child=(0,dom_1$7.h)("span",{className:"space-item"},[children[index]]);child.style.display="inline-block";const x=(_a=options===null||options===void 0?void 0:options.x)!==null&&_a!==void 0?_a:12;const y=(_b=options===null||options===void 0?void 0:options.y)!==null&&_b!==void 0?_b:0;if(index>0){child.style.marginLeft=x/2+"px";child.style.marginRight=x/2+"px";child.style.marginTop=y/2+"px";child.style.marginBottom=y/2+"px"}else{child.style.marginRight=x/2+"px";child.style.marginBottom=y/2+"px"}div.append(child);if(index!==children.length-1){div.append((0,dom_1$7.h)("span",[(_c=options===null||options===void 0?void 0:options.separator)!==null&&_c!==void 0?_c:" "]))}}})},button(text2,attrs,handler){return(0,dom_1$7.h)("input",Object.assign({type:"button"},attrs),function(btn){btn.value=text2||"";btn.classList.add("base-style-button");handler===null||handler===void 0?void 0:handler.apply(this,[btn])})}};(function(exports3){
 // ── [模块] npm包: easy-us/lib/utils/index.js ──
 var __createBinding=commonjsGlobal&&commonjsGlobal.__createBinding||(Object.create?function(o,m,k,k2){if(k2===void 0)k2=k;var desc=Object.getOwnPropertyDescriptor(m,k);if(!desc||("get"in desc?!m.__esModule:desc.writable||desc.configurable)){desc={enumerable:true,get:function(){return m[k]}}}Object.defineProperty(o,k2,desc)}:function(o,m,k,k2){if(k2===void 0)k2=k;o[k2]=m[k]});var __exportStar=commonjsGlobal&&commonjsGlobal.__exportStar||function(m,exports4){for(var p in m)if(p!=="default"&&!Object.prototype.hasOwnProperty.call(exports4,p))__createBinding(exports4,m,p)};Object.defineProperty(exports3,"__esModule",{value:true});__exportStar(common,exports3);__exportStar(ui,exports3);__exportStar(dom,exports3);__exportStar(elements$1,exports3);__exportStar(tampermonkey,exports3);__exportStar(store,exports3);__exportStar(_const,exports3)})(utils);(function(exports3){
 // ── [模块] npm包: easy-us/lib/interfaces/cors.js ──
@@ -639,7 +691,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
   function request(url, opts) {
     return new Promise((resolve, reject) => {
       try {
-        const { responseType = "json", method = "get", type = "fetch", data = {}, headers = {} } = opts || {};
+        const { responseType = "json", method = "get", type = "fetch", data = {}, headers = {}, timeout = 3e4 } = opts || {};
         const env = $.isInBrowser() ? "browser" : "node";
         if (type === "GM_xmlhttpRequest" && env === "browser") {
           if (typeof GM_xmlhttpRequest !== "undefined") {
@@ -651,15 +703,22 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
               data: requestData,
               headers: Object.keys(headers).length ? headers : void 0,
               responseType: responseType === "json" ? "json" : void 0,
+              timeout,
               onload: (response) => {
-                if (opts.anyStatus) {
+                if (opts && opts.anyStatus) {
                   resolve({ status: response.status, responseText: response.responseText || "" });
                   return;
                 }
-                if (response.status === 200) {
+                if (response.status >= 200 && response.status < 300) {
                   if (responseType === "json") {
                     try {
-                      resolve(JSON.parse(response.responseText));
+                      if (response.responseText) {
+                        resolve(JSON.parse(response.responseText));
+                      } else if (response.response !== void 0 && response.response !== null) {
+                        resolve(response.response);
+                      } else {
+                        resolve(JSON.parse(response.responseText));
+                      }
                     } catch (error) {
                       reject(error);
                     }
@@ -667,12 +726,20 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                     resolve(response.responseText || "");
                   }
                 } else {
-                  reject(response.responseText);
+                  const detail = String(response.responseText || response.statusText || "").trim().slice(0, 300);
+                  reject(new Error(`HTTP ${response.status}${detail ? ": " + detail : ""}`));
                 }
               },
               onerror: (err) => {
                 console.error("GM_xmlhttpRequest error", err);
-                reject(err);
+                const msg = (err && (err.error || err.statusText || err.message)) || "网络请求失败";
+                reject(err instanceof Error ? err : new Error(String(msg)));
+              },
+              ontimeout: () => {
+                reject(new Error("请求超时"));
+              },
+              onabort: () => {
+                reject(new Error("请求已取消"));
               }
             });
           } else {
@@ -680,9 +747,24 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           }
         } else {
           const fet = env === "node" ? require("node-fetch").default : fetch;
-          fet(url, { body: method === "post" ? JSON.stringify(data) : void 0, method, headers }).then((response) => {
-            if (opts.anyStatus) {
+          const fetchOpts = { body: method.toLowerCase() === "post" ? JSON.stringify(data) : void 0, method, headers };
+          let timerId;
+          if (typeof AbortController !== "undefined" && timeout > 0) {
+            const controller = new AbortController();
+            fetchOpts.signal = controller.signal;
+            timerId = setTimeout(() => controller.abort(), timeout);
+          }
+          fet(url, fetchOpts).then((response) => {
+            if (timerId) clearTimeout(timerId);
+            if (opts && opts.anyStatus) {
               response.text().then((text2) => resolve({ status: response.status, responseText: text2 })).catch(reject);
+              return;
+            }
+            if (response.status < 200 || response.status >= 300) {
+              response.text().then((text2) => {
+                const detail = String(text2 || response.statusText || "").trim().slice(0, 300);
+                reject(new Error(`HTTP ${response.status}${detail ? ": " + detail : ""}`));
+              }).catch(() => reject(new Error(`HTTP ${response.status}`)));
               return;
             }
             if (responseType === "json") {
@@ -691,7 +773,8 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
               response.text().then(resolve).catch(reject);
             }
           }).catch((error) => {
-            reject(new Error(error));
+            if (timerId) clearTimeout(timerId);
+            reject(error instanceof Error ? error : new Error(String(error)));
           });
         }
       } catch (error) {
@@ -1522,53 +1605,56 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
 
   function cxAiWrappers() {
     const cfg = cxAiCfg();
-    if (cfg.enabled === false || !cfg.apiKey) return null;
+    if (cfg.enabled === false) return null;
+    if (!cfg.apiKey && !xeitAiSettings.allowsEmptyKey(cfg)) return null;
     const endpoint = xeitAiSettings.validateEndpoint(cfg.baseUrl);
+    if (!cfg.apiKey && !xeitAiSettings.allowsEmptyKey(cfg, endpoint)) return null;
 
     const system = "你是课程答题助手。只输出最终答案，不要解释、不要编号、不要引号、不要代码块。规则：单选题→输出正确选项的完整文字（照抄选项原文）；多选题→所有正确选项完整文字，用 | 分隔；判断题→只输出 对 或 错；填空题→按空顺序输出每个空的答案，用 | 分隔，只有一个空就只输出该答案；简答题→直接给出要点。";
 
-    const messagesHandler = [
-      "return (env) => {",
-      "  var T = {single:'单选题',multiple:'多选题',judgement:'判断题',completion:'填空题'};",
-      "  var type = T[env.type] || '未知题型';",
-      "  var nl = String.fromCharCode(10);",
-      "  var opts = String(env.options || '').trim();",
-      "  var user = '题型：' + type + nl + '题干：' + String(env.title || '').trim() + (opts ? nl + '选项：' + nl + opts : '');",
-      "  return [{role:'system',content:" + JSON.stringify(system) + "},{role:'user',content:user}];",
-      "}"
-    ].join("\n");
+    const messagesHandler = (env) => {
+      const T = { single: "单选题", multiple: "多选题", judgement: "判断题", completion: "填空题" };
+      const type = T[env.type] || "未知题型";
+      const opts = String(env.options || "").trim();
+      const user = "题型：" + type + "\n题干：" + String(env.title || "").trim() + (opts ? "\n选项：\n" + opts : "");
+      return [{ role: "system", content: system }, { role: "user", content: user }];
+    };
 
-    const responseHandler = [
-      "return (res) => {",
-      "  if (!res) throw new Error('AI 无返回');",
-      "  if (res.error) throw new Error('AI 接口返回错误');",
-      "  var c = res.choices && res.choices[0];",
-      "  var t = c && c.message && c.message.content;",
-      "  if (typeof t !== 'string') throw new Error('AI 接口未返回有效答案');",
-      "  t = String(t).split('\`\`\`').join('').trim();",
-      "  if (t.indexOf('答案：') === 0) t = t.slice(3);",
-      "  if (t.indexOf('答案:') === 0) t = t.slice(3);",
-      "  var Q = String.fromCharCode(34) + String.fromCharCode(39) + '“”';",
-      "  while (t.length && Q.indexOf(t.charAt(0)) >= 0) t = t.slice(1);",
-      "  while (t.length && Q.indexOf(t.charAt(t.length - 1)) >= 0) t = t.slice(0, -1);",
-      "  t = t.replace(/\\r/g, '').split('\\n').filter(function (x) { return x.trim(); }).map(function (x) { return x.trim(); }).join(' ').trim();",
-      "  if (!t) throw new Error('AI 返回空答案');",
-      "  return ['AI 作答', t];",
-      "}"
-    ].join("\n");
+    const responseHandler = (res) => {
+      if (!res) throw new Error("AI 无返回");
+      if (res.error) throw new Error(res.error.message ? "AI 接口返回错误：" + res.error.message : "AI 接口返回错误");
+      const c = res.choices && res.choices[0];
+      let t = c && c.message && c.message.content;
+      if (typeof t !== "string") throw new Error("AI 接口未返回有效答案");
+      t = String(t).trim();
+      const fenced = t.match(/^```(?:[a-zA-Z0-9_+-]+)?[ \t]*\r?\n([\s\S]*?)\r?\n?```$/);
+      if (fenced) {
+        t = fenced[1].trim();
+      } else {
+        t = t.replace(/^```(?:[a-zA-Z0-9_+-]+[ \t]*(?:\r?\n|[ \t]+)|\r?\n?)/gm, "").replace(/\r?\n?```[ \t]*$/gm, "").trim();
+      }
+      if (t.indexOf("答案：") === 0) t = t.slice(3);
+      if (t.indexOf("答案:") === 0) t = t.slice(3);
+      const Q = "\"'“”";
+      while (t.length && Q.indexOf(t.charAt(0)) >= 0) t = t.slice(1);
+      while (t.length && Q.indexOf(t.charAt(t.length - 1)) >= 0) t = t.slice(0, -1);
+      t = t.replace(/\r/g, "").split("\n").filter((x) => x.trim()).map((x) => x.trim()).join(" ").trim();
+      if (!t) throw new Error("AI 返回空答案");
+      return ["AI 作答", t];
+    };
+
+    const headers = { "Content-Type": "application/json" };
+    if (cfg.apiKey) headers["Authorization"] = "Bearer " + cfg.apiKey;
 
     return [{
       name: cfg.providerName || "AI 答题",
-      homepage: "https://platform.deepseek.com",
+      homepage: xeitAiSettings.providerHomepage(cfg.provider, endpoint),
       url: endpoint.href,
       method: "post",
       type: "GM_xmlhttpRequest",
       contentType: "json",
       responseType: "json",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + cfg.apiKey
-      },
+      headers,
       data: {
         ...xeitAiSettings.payload(cfg),
         messages: { handler: messagesHandler }
@@ -1584,7 +1670,16 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
       if (__cxAi) answererWrappers = __cxAi;
     } catch (__cxAiErr) { throw new Error("AI 配置错误：" + __cxAiErr.message); }
     const searchInfos = [];
-    const temp = JSON.parse(JSON.stringify(answererWrappers));
+    const cloneValue = (val) => {
+      if (typeof val === "function" || val === null || typeof val !== "object") return val;
+      if (Array.isArray(val)) return val.map(cloneValue);
+      const out = {};
+      for (const key of Object.keys(val)) {
+        out[key] = cloneValue(val[key]);
+      }
+      return out;
+    };
+    const temp = Array.isArray(answererWrappers) ? answererWrappers.map(cloneValue) : [];
     if (temp.length === 0) {
       throw new Error("题库配置不能为空，请配置后重新开始自动答题。");
     }
@@ -1633,8 +1728,9 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
             url = new URL(wrapper.url);
             const data = /* @__PURE__ */ Object.create({});
             Object.keys(wrapperData).forEach((key) => {
-              if (typeof wrapperData[key] === "object" && Reflect.has(wrapperData[key], "handler")) {
-                const handler2 = Function(Reflect.get(wrapperData[key], "handler"))();
+              if (typeof wrapperData[key] === "object" && wrapperData[key] !== null && Reflect.has(wrapperData[key], "handler")) {
+                const rawHandler = Reflect.get(wrapperData[key], "handler");
+                const handler2 = typeof rawHandler === "function" ? rawHandler : Function(rawHandler)();
                 if (typeof handler2 !== "function") {
                   throw new Error("data 字段解析器必须返回一个函数");
                 }
@@ -1661,7 +1757,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           if (responseData === void 0) {
             throw new Error("题库请求超时，可能是题库问题，或者请检查网络或者重试。");
           }
-          const responseHandler = Function(handler)();
+          const responseHandler = typeof handler === "function" ? handler : Function(handler)();
           if (typeof responseHandler !== "function") {
             throw new Error("handler 响应处理器必须返回一个函数");
           }
@@ -2176,7 +2272,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
   }
 // ── [模块] 源码: packages/scripts/src/utils/markdown.ts ──
   function escapeHtml(text2) {
-    return text2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    return String(text2 != null ? text2 : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function safeUrl(url) {
     const trimmed = url.trim();
@@ -2405,7 +2501,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
     return purify_default.sanitize(html2, { ALLOWED_TAGS, ALLOWED_ATTR });
   }
 // ── [模块] 源码: packages/scripts/src/utils/notice.ts ──
-  const NOTICE_URL = "https://cdn.ocsjs.com/api/ocs-notices.json";
+  const NOTICE_URL = "";
   const SHOWN_KEY_PREFIX = "background.notice.shown.";
   function hashKey(message2) {
     let hash = 0;
@@ -2415,6 +2511,9 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
     return SHOWN_KEY_PREFIX + hash.toString(36);
   }
   async function fetchNotices(timeout = 5e3) {
+    if (!NOTICE_URL) {
+      return null;
+    }
     try {
       const text2 = await Promise.race([
         request(NOTICE_URL + "?t=" + Date.now(), {
@@ -2839,18 +2938,23 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           return item.url;
         }
       })();
-      const hasHomepage = !!item.homepage && item.homepage !== "#";
+      const safeHomepage = typeof item.homepage === "string" && /^https?:\/\//i.test(item.homepage.trim()) ? item.homepage.trim() : "";
+      const hasHomepage = !!safeHomepage;
       const homeLink = lib.h(
         "a",
         {
           className: "aw-card-home" + (hasHomepage ? "" : " no-home"),
-          href: hasHomepage ? item.homepage : "javascript:void(0)",
-          target: "_blank",
+          href: hasHomepage ? safeHomepage : "#",
+          target: hasHomepage ? "_blank" : "_self",
+          rel: "noopener noreferrer",
           title: hasHomepage ? "前往题库首页" : "此题库未配置首页"
         },
         "🏠"
       );
-      homeLink.onclick = (e) => e.stopPropagation();
+      homeLink.onclick = (e) => {
+        e.stopPropagation();
+        if (!hasHomepage) e.preventDefault();
+      };
       const card = createAccordionCard({
         className: "aw-card" + (handlers.isDisabled(item.name) ? " disabled" : ""),
         header: [
@@ -2865,9 +2969,9 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
             row("名字", item.name),
             row(
               "官网",
-              lib.h("span", {
-                innerHTML: `<a target="_blank" href=${item.homepage}>${item.homepage || "无"}</a>`
-              })
+              hasHomepage
+                ? lib.h("a", { target: "_blank", rel: "noopener noreferrer", href: safeHomepage }, safeHomepage)
+                : lib.h("span", item.homepage ? String(item.homepage) : "无")
             ),
             row("接口", item.url),
             row("请求方法", item.method),
@@ -3048,15 +3152,30 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
     "gi"
   );
   const transformImgLinkOfQuestion = (question) => {
-    const toImg = (text2) => text2.replace(IMG_LINK_RE, (img) => `<img src="${img}" />`);
-    if (!/<img[\s>]/i.test(question)) {
-      return toImg(question);
+    let text2 = String(question != null ? question : "");
+    if (/<img[\s>]/i.test(text2)) {
+      const dom2 = new DOMParser().parseFromString(text2, "text/html");
+      for (const img of Array.from(dom2.querySelectorAll("img"))) {
+        const src = (img.getAttribute("src") || "").trim();
+        img.replaceWith(/^https?:\/\//i.test(src) ? src : "");
+      }
+      text2 = (dom2.body && dom2.body.textContent) || "";
     }
-    const dom2 = new DOMParser().parseFromString(question, "text/html");
-    for (const img of Array.from(dom2.querySelectorAll("img"))) {
-      img.replaceWith(img.src);
+    const parts = [];
+    let lastIdx = 0;
+    IMG_LINK_RE.lastIndex = 0;
+    let match;
+    while ((match = IMG_LINK_RE.exec(text2)) !== null) {
+      if (match.index > lastIdx) {
+        parts.push(escapeHtml(text2.slice(lastIdx, match.index)));
+      }
+      parts.push(`<img src="${escapeHtml(match[0])}" />`);
+      lastIdx = match.index + match[0].length;
     }
-    return toImg(dom2.documentElement.innerHTML);
+    if (lastIdx < text2.length) {
+      parts.push(escapeHtml(text2.slice(lastIdx)));
+    }
+    return sanitizeHtml(parts.join(""));
   };
   const normalizeQuestion = (question) => question.replace(/https?:\/\//gi, "//").replace(/[^\p{L}\p{N}]/gu, "");
   class SearchInfosElement extends HTMLElement {
@@ -3081,7 +3200,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           [
             lib.$ui.tooltip(
               lib.h("div", { className: "title-content", title: ["选项：", ...this.options].join("\n") }, [
-                ...question.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => lib.h("div", { innerHTML: l }))
+                ...question.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => lib.h("div", { innerHTML: sanitizeHtml(l) }))
               ])
             ),
             createQuestionTitleExtra(
@@ -3097,10 +3216,20 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
       );
       this.append(
         ...this.infos.map((info) => {
+          const safeHome = typeof info.homepage === "string" && /^https?:\/\//i.test(info.homepage.trim()) ? info.homepage.trim() : "";
           const homeLink = lib.$ui.tooltip(
-            lib.h("a", { href: info.homepage, innerText: info.name, target: "_blank", title: "点击前往题库官网" })
+            lib.h("a", {
+              href: safeHome || "#",
+              innerText: info.name,
+              target: safeHome ? "_blank" : "_self",
+              rel: "noopener noreferrer",
+              title: safeHome ? "点击前往题库官网" : "无官网链接"
+            })
           );
-          homeLink.onclick = (e) => e.stopPropagation();
+          homeLink.onclick = (e) => {
+            e.stopPropagation();
+            if (!safeHome) e.preventDefault();
+          };
           return createAccordionCard({
             className: "search-info-details",
             expanded: true,
@@ -3148,20 +3277,24 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                   });
                 }
                 return lib.h("div", { className: "search-result" }, [
-                  ...isSameQuestion ? [] : [lib.h("div", { className: "question" }, [lib.h("span", { innerHTML: title })])],
+                  ...isSameQuestion ? [] : [lib.h("div", { className: "question" }, [lib.h("span", { innerHTML: sanitizeHtml(title) })])],
                   lib.h("div", { className: "answer" }, [
                     lib.h("span", "答案："),
                     ...extra_data.tags ? extra_data.tags.map(
-                      (tag) => lib.$ui.tooltip(
-                        lib.h("span", {
-                          className: "search-result-answer-tag " + tag.color,
-                          innerHTML: tag.text,
-                          title: tag.title,
-                          dataset: { title: tag.title }
-                        })
-                      )
+                      (tag) => {
+                        const safeColor = /^(?:blue|green|gray|red|yellow)$/.test(String(tag.color || "")) ? tag.color : "gray";
+                        const safeTitle = String(tag.title != null ? tag.title : "");
+                        return lib.$ui.tooltip(
+                          lib.h("span", {
+                            className: "search-result-answer-tag " + safeColor,
+                            textContent: String(tag.text != null ? tag.text : ""),
+                            title: safeTitle,
+                            dataset: { title: safeTitle }
+                          })
+                        );
+                      }
                     ) : [],
-                    ...answer.map((a) => lib.h("code", { innerHTML: a }))
+                    ...answer.map((a) => lib.h("code", { innerHTML: sanitizeHtml(a) }))
                   ])
                 ]);
               })
@@ -3512,11 +3645,12 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           syncMd5: {
             defaultValue: ""
           },
-          closeSync: {
+          enableSync: {
             defaultValue: false,
-            label: "关闭同步",
+            label: "启用软件配置同步",
             attrs: {
-              type: "checkbox"
+              type: "checkbox",
+              title: "默认关闭，避免自动探测本机 localhost:15319；仅在使用 OCS 桌面端时按需开启"
             }
           }
         },
@@ -3529,8 +3663,8 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
         },
         onrender({ panel }) {
           const update = () => {
-            if (this.cfg.closeSync) {
-              const tip = lib.h("div", { className: "notes card" }, ["已关闭同步。"]);
+            if (!this.cfg.enableSync) {
+              const tip = lib.h("div", { className: "notes card" }, ["软件配置同步默认已关闭。"]);
               panel.body.replaceChildren(lib.h("hr"), tip);
             } else if (this.cfg.sync_status === "synced") {
               const tip = lib.h("div", { className: "notes card" }, [`已成功同步软件中的配置.`]);
@@ -3562,18 +3696,21 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           this.offConfigChange(state$7.app.listenerIds.connected);
           this.offConfigChange(state$7.app.listenerIds.closeSync);
           state$7.app.listenerIds.connected = this.onConfigChange("sync_status", update);
-          state$7.app.listenerIds.closeSync = this.onConfigChange("closeSync", (closeSync) => {
-            if (closeSync) {
+          state$7.app.listenerIds.closeSync = this.onConfigChange("enableSync", (enableSync) => {
+            if (!enableSync) {
               this.cfg.sync_status = "not_open_sync";
               lib.$message.success({ content: "已关闭同步，刷新页面后生效" });
+            } else {
+              lib.$message.info({ content: "已开启同步，刷新页面后生效" });
             }
           });
         },
         async onactive() {
           var _a;
           if (lib.$.isInTopWindow()) {
-            if (this.cfg.closeSync) {
-              $console.log("配置同步已关闭");
+            if (!this.cfg.enableSync) {
+              this.cfg.sync_status = "unconnect";
+              this.hidePanel();
               return;
             }
             this.cfg.sync_status = "unconnect";
@@ -3804,24 +3941,37 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
         },
         methods() {
           return {
-            getLastVersion: async () => {
-              const raw2 = await request("https://api.github.com/repos/hl243163-rgb/xeit-ai/contents/version.json?ref=main&t=" + Date.now(), {
-                method: "get",
-                type: "GM_xmlhttpRequest",
-                responseType: "text",
-                headers: { Accept: "application/vnd.github+json" }
-              });
-              let text2 = raw2;
+            getLastVersion: async (force = false) => {
+              const CACHE_KEY = "xeit.update.versionCache";
+              const CACHE_TTL = 12 * 60 * 60 * 1e3;
+              if (!force && typeof GM_getValue === "function") {
+                try {
+                  const cached = GM_getValue(CACHE_KEY, null);
+                  if (cached && typeof cached === "object" && cached.data && Date.now() - Number(cached.ts || 0) < CACHE_TTL) {
+                    return cached.data;
+                  }
+                } catch (_) {}
+              }
               try {
-                const obj = JSON.parse(raw2);
-                if (obj && obj.content) text2 = decodeURIComponent(escape(atob(String(obj.content).replace(/\s/g, ""))));
-              } catch (e) { /* 不是 API 包装就直接当纯文本 */ }
-              return parseJsonc(text2);
+                const raw2 = await request("https://raw.githubusercontent.com/hl243163-rgb/xeit-ai/main/version.json", {
+                  method: "get",
+                  type: "GM_xmlhttpRequest",
+                  responseType: "text"
+                });
+                const parsed = parseJsonc(raw2);
+                if (parsed && typeof parsed === "object" && typeof GM_setValue === "function") {
+                  try { GM_setValue(CACHE_KEY, { ts: Date.now(), data: parsed }); } catch (_) {}
+                }
+                return parsed;
+              } catch (err) {
+                console.warn("[xeit] 检查更新失败：", err);
+                return null;
+              }
             },
             showChangelog: async () => {
               const changelog = lib.h("div", {
                 className: "markdown card",
-                innerHTML: "加载中...",
+                innerText: "加载中...",
                 style: { maxWidth: "600px" }
               });
               lib.$modal.simple({
@@ -3833,18 +3983,17 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                   changelog
                 ])
               });
-              const rawMd = await request("https://api.github.com/repos/hl243163-rgb/xeit-ai/contents/CHANGELOG.md?ref=main&t=" + Date.now(), {
-                type: "GM_xmlhttpRequest",
-                responseType: "text",
-                method: "get",
-                headers: { Accept: "application/vnd.github+json" }
-              });
-              let md = rawMd;
               try {
-                const obj2 = JSON.parse(rawMd);
-                if (obj2 && obj2.content) md = decodeURIComponent(escape(atob(String(obj2.content).replace(/\s/g, ""))));
-              } catch (e) { /* ignore */ }
-              changelog.innerHTML = markdown(md);
+                const rawMd = await request("https://raw.githubusercontent.com/hl243163-rgb/xeit-ai/main/CHANGELOG.md", {
+                  type: "GM_xmlhttpRequest",
+                  responseType: "text",
+                  method: "get"
+                });
+                changelog.innerHTML = sanitizeHtml(markdown(String(rawMd || "")));
+              } catch (err) {
+                console.warn("[xeit] 加载更新日志失败：", err);
+                changelog.textContent = "加载更新日志失败，请检查网络连接或稍后重试：" + ((err == null ? void 0 : err.message) || String(err));
+              }
             }
           };
         },
@@ -3873,11 +4022,13 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
             );
           } else {
             const updatePage = ((_a = this.startConfig) == null ? void 0 : _a.updatePage) || "";
+            const latestLabel = version && version["last-version"] ? version["last-version"] : "检查失败（请稍后重试）";
             panel.body.replaceChildren(
               lib.h("div", { className: "card" }, [
                 lib.h("hr"),
                 lib.h("div", "当前版本：" + infos.script.version),
-                lib.h("div", ["更新链接：", lib.h("a", { target: "_blank", href: updatePage }, [updatePage || "无"])]),
+                lib.h("div", "最新版本：" + latestLabel),
+                lib.h("div", ["更新链接：", lib.h("a", { target: "_blank", rel: "noopener noreferrer", href: updatePage || "#" }, [updatePage || "无"])]),
                 lib.h("div", "脚本管理器：" + infos.scriptHandler),
                 lib.h("hr"),
                 changeLog
@@ -3896,46 +4047,50 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                 }
                 setTimeout(async () => {
                   var _a;
-                  const version = await this.methods.getLastVersion();
-                  const last = version["last-version"];
-                  if (this.cfg.ignoreVersions.includes(last) === false && isVersionGreater(last, infos.script.version)) {
-                    const updatePage = ((_a = this.startConfig) == null ? void 0 : _a.updatePage) || "";
-                    const handle = $modalq.confirm(
-                      {
-                        maskCloseable: false,
-                        width: 600,
-                        content: lib.$ui.notes([`检测到新版本发布 ${last} ：`, [...version.notes || []]]),
-                        footer: lib.h("div", [
-                          lib.h("button", { className: "base-style-button-secondary", innerText: "跳过此版本" }, (btn) => {
-                            btn.onclick = () => {
-                              this.cfg.ignoreVersions = [...this.cfg.ignoreVersions, last];
-                              handle.close();
-                            };
-                          }),
-                          lib.h("button", { className: "base-style-button-secondary", innerText: "今日不再提示" }, (btn) => {
-                            btn.onclick = () => {
-                              this.cfg.notToday = new Date().getDate();
-                              handle.close();
-                            };
-                          }),
-                          lib.h(
-                            "button",
-                            { className: "base-style-button", style: { marginLeft: "4px" }, innerText: "前往更新" },
-                            (btn) => {
+                  try {
+                    const version = await this.methods.getLastVersion();
+                    const last = version && version["last-version"];
+                    if (last && this.cfg.ignoreVersions.includes(last) === false && isVersionGreater(last, infos.script.version)) {
+                      const updatePage = ((_a = this.startConfig) == null ? void 0 : _a.updatePage) || "";
+                      const handle = $modalq.confirm(
+                        {
+                          maskCloseable: false,
+                          width: 600,
+                          content: lib.$ui.notes([`检测到新版本发布 ${last} ：`, [...version.notes || []]]),
+                          footer: lib.h("div", [
+                            lib.h("button", { className: "base-style-button-secondary", innerText: "跳过此版本" }, (btn) => {
                               btn.onclick = () => {
-                                if (updatePage) {
-                                  window.open(updatePage, "_blank");
-                                  handle.close();
-                                } else {
-                                  lib.$message.error({ content: "无法前往更新页面，更新链接为空" });
-                                }
+                                this.cfg.ignoreVersions = [...this.cfg.ignoreVersions, last];
+                                handle.close();
                               };
-                            }
-                          )
-                        ])
-                      },
-                      { id: "update-notify", priority: 1, maxDuration: 30 }
-                    );
+                            }),
+                            lib.h("button", { className: "base-style-button-secondary", innerText: "今日不再提示" }, (btn) => {
+                              btn.onclick = () => {
+                                this.cfg.notToday = new Date().getDate();
+                                handle.close();
+                              };
+                            }),
+                            lib.h(
+                              "button",
+                              { className: "base-style-button", style: { marginLeft: "4px" }, innerText: "前往更新" },
+                              (btn) => {
+                                btn.onclick = () => {
+                                  if (updatePage) {
+                                    window.open(updatePage, "_blank");
+                                    handle.close();
+                                  } else {
+                                    lib.$message.error({ content: "无法前往更新页面，更新链接为空" });
+                                  }
+                                };
+                              }
+                            )
+                          ])
+                        },
+                        { id: "update-notify", priority: 1, maxDuration: 30 }
+                      );
+                    }
+                  } catch (err) {
+                    console.warn("[xeit] 自动更新检查异常：", err);
                   }
                 }, 5 * 1e3);
               }
@@ -3950,27 +4105,18 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
         configs: {
           notes: {
             defaultValue: lib.$ui.notes([
-              "检测到当前界面存在在线通知时自动弹窗提示",
-              ["同一界面刷新不再重复提示", "关闭界面后重新打开会再次提示"]
+              "出于隐私与安全考虑，本分支已默认禁用向上游 CDN 自动拉取远程通知"
             ]).outerHTML
           },
           enable: {
-            defaultValue: true,
+            defaultValue: false,
             label: "开启界面通知",
-            attrs: { type: "checkbox", title: "从线上拉取通知数据，命中当前界面时弹窗展示，默认开启" }
+            attrs: { type: "checkbox", title: "默认关闭，不自动请求上游 CDN 通知接口" }
           }
         },
         oncomplete() {
-          if (!this.cfg.enable || !lib.$.isInTopWindow()) {
-            return;
-          }
-          setTimeout(async () => {
-            const notices = await fetchNotices();
-            if (!notices) {
-              return;
-            }
-            await showNotices(matchNotices(notices, location.href));
-          }, 3e3);
+          // Upstream cdn.ocsjs.com notice auto-polling disabled by default
+          return;
         }
       }),
       dev: new lib.Script({
@@ -3992,7 +4138,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
         },
         configs: {
           notes: {
-            defaultValue: "开发人员调试用。<br>注入OCS_CONTEXT全局变量。用户可忽略此页面。"
+            defaultValue: "开发人员调试用。用户可忽略此页面。"
           },
           show_debug_cursor: {
             defaultValue: true,
@@ -4013,10 +4159,6 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
           };
         },
         onrender({ panel }) {
-          const injectBtn = lib.h("button", { className: "base-style-button" }, "点击注入全局变量");
-          injectBtn.addEventListener("click", () => {
-            lib.$gm.unsafeWindow.OCS_CONTEXT = self;
-          });
           const showTabDataBtn = lib.h("button", { className: "base-style-button" }, "显示Tab存储");
           lib.$gm.getTab((tab) => {
             const els = [];
@@ -4059,7 +4201,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
             )
           ]);
           panel.body.replaceChildren(
-            lib.h("div", { className: "card" }, [lib.h("hr"), injectBtn, showTabDataBtn, lib.h("hr"), storeSizeEl, topKeysEl])
+            lib.h("div", { className: "card" }, [lib.h("hr"), showTabDataBtn, lib.h("hr"), storeSizeEl, topKeysEl])
           );
         }
       }),
@@ -4281,6 +4423,28 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
             }
             this.cfg.list = list;
           };
+          const SENSITIVE_HEADER_RE = /^(?:authorization|proxy-authorization|api-key|x-api-key|auth-token|x-auth-token|cookie|set-cookie)$/i;
+          const redactHeaders = (headers) => {
+            if (!headers) return headers;
+            if (typeof Headers !== "undefined" && headers instanceof Headers) {
+              const out = {};
+              headers.forEach((v, k) => {
+                out[k] = SENSITIVE_HEADER_RE.test(k) ? "[REDACTED]" : v;
+              });
+              return out;
+            }
+            if (Array.isArray(headers)) {
+              return headers.map(([k, v]) => [k, SENSITIVE_HEADER_RE.test(String(k)) ? "[REDACTED]" : v]);
+            }
+            if (typeof headers === "object") {
+              const out = {};
+              for (const [k, v] of Object.entries(headers)) {
+                out[k] = SENSITIVE_HEADER_RE.test(k) ? "[REDACTED]" : v;
+              }
+              return out;
+            }
+            return headers;
+          };
           GM_xmlhttpRequest = (details) => {
             if (this.cfg.enable) {
               const id = getId();
@@ -4290,7 +4454,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                 method: details.method || "unknown",
                 type: "gmxhr",
                 data: details.data,
-                headers: details.headers,
+                headers: redactHeaders(details.headers),
                 response: "",
                 error: "",
                 time: Date.now()
@@ -4322,7 +4486,7 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                 method: (init == null ? void 0 : init.method) || "unknown",
                 type: "fetch",
                 data: init == null ? void 0 : init.body,
-                headers: init == null ? void 0 : init.headers,
+                headers: redactHeaders(init == null ? void 0 : init.headers),
                 response: "",
                 error: "",
                 time: Date.now()
@@ -7449,7 +7613,9 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
             content2.style.marginBottom = "12px";
           });
           const search = async (value) => {
-            if (CommonProject.scripts.settings.cfg.answererWrappers.length === 0 && !cxAiWrappers()) {
+            let hasAi = false;
+            try { hasAi = !!cxAiWrappers(); } catch (err) { console.error("[CX-AI]", err); }
+            if (CommonProject.scripts.settings.cfg.answererWrappers.length === 0 && !hasAi) {
               lib.$modal.alert({ content: "请先在 通用-全局设置 配置题库，才能进行在线搜题。" });
               return;
             }
@@ -10838,11 +11004,11 @@ var src={compareTwoStrings,findBestMatch};function compareTwoStrings(first,secon
                 await remotePage["keyboard.type"](answer.trim(), { delay: 10 });
                 tiptap.blur();
               } else {
-                tiptap.innerHTML = `<p>${answer.trim()}</p>`;
+                tiptap.innerHTML = `<p>${escapeHtml(answer.trim())}</p>`;
               }
               await lib.$.sleep(1e3);
             } else if (vditor) {
-              vditor.innerHTML = `<p data-block="0">${answer.trim()}</p>`;
+              vditor.innerHTML = `<p data-block="0">${escapeHtml(answer.trim())}</p>`;
             }
           }
         }
@@ -11935,7 +12101,9 @@ self.onmessage = function (e) {
         },
         onrender({ panel }) {
           var _a;
-          if (!cxAiWrappers() && !((_a = CommonProject.scripts.settings.cfg.answererWrappers) == null ? void 0 : _a.length)) {
+          let hasAi = false;
+          try { hasAi = !!cxAiWrappers(); } catch (err) { console.error("[CX-AI]", err); }
+          if (!hasAi && !((_a = CommonProject.scripts.settings.cfg.answererWrappers) == null ? void 0 : _a.length)) {
             answerWrapperEmptyWarning(10);
           }
           this.offConfigChange(state$4.study.playbackRateWarningListenerId);
@@ -12814,7 +12982,7 @@ ${lib.$qsa(option, ".stem_answer > div[qtype]").map((o) => `${o.innerText || ""}
                 text2.value = formatted;
               }
               if (textareaFrame == null ? void 0 : textareaFrame.contentDocument) {
-                textareaFrame.contentDocument.body.innerHTML = formatted;
+                textareaFrame.contentDocument.body.innerHTML = escapeHtml(formatted);
               }
               if ((_a2 = option == null ? void 0 : option.parentElement) == null ? void 0 : _a2.parentElement) {
                 (_c = lib.$qs((_b2 = option == null ? void 0 : option.parentElement) == null ? void 0 : _b2.parentElement, "[onclick*=saveQuestion]")) == null ? void 0 : _c.click();
@@ -12952,7 +13120,7 @@ ${lib.$qsa(option, ".stem_answer > div[qtype]").map((o) => `${o.innerText || ""}
               text2.value = formatted;
             }
             if (textareaFrame == null ? void 0 : textareaFrame.contentDocument) {
-              textareaFrame.contentDocument.body.innerHTML = formatted;
+              textareaFrame.contentDocument.body.innerHTML = escapeHtml(formatted);
             }
             if ((_a2 = option == null ? void 0 : option.parentElement) == null ? void 0 : _a2.parentElement) {
               (_c = lib.$qs((_b = option == null ? void 0 : option.parentElement) == null ? void 0 : _b.parentElement, "[onclick*=saveQuestion]")) == null ? void 0 : _c.click();
@@ -13032,7 +13200,7 @@ ${lib.$qsa(option, ".stem_answer > div[qtype]").map((o) => `${o.innerText || ""}
                 text2.value = formatted;
               }
               if (textareaFrame == null ? void 0 : textareaFrame.contentDocument) {
-                textareaFrame.contentDocument.body.innerHTML = formatted;
+                textareaFrame.contentDocument.body.innerHTML = escapeHtml(formatted);
               }
               if ((_b = option == null ? void 0 : option.parentElement) == null ? void 0 : _b.parentElement) {
                 (_d = lib.$qs((_c = option == null ? void 0 : option.parentElement) == null ? void 0 : _c.parentElement, "[onclick*=saveQuestion]")) == null ? void 0 : _d.click();
@@ -14040,10 +14208,10 @@ ${lib.$qsa(option, ".stem_answer > div[qtype]").map((o) => `${o.innerText || ""}
                   text2.value = formatted;
                 }
                 if (textareaFrame == null ? void 0 : textareaFrame.contentDocument) {
-                  textareaFrame.contentDocument.body.innerHTML = formatted;
+                  textareaFrame.contentDocument.body.innerHTML = escapeHtml(formatted);
                 }
                 if (InpDIV) {
-                  InpDIV.innerHTML = answer;
+                  InpDIV.innerHTML = escapeHtml(answer);
                 }
                 if ((_h = option == null ? void 0 : option.parentElement) == null ? void 0 : _h.parentElement) {
                   (_i = lib.$qs(option.parentElement.parentElement, "[onclick*=saveQuestion]")) == null ? void 0 : _i.click();
@@ -14142,7 +14310,7 @@ ${lib.$qsa(option, ".stem_answer > div[qtype]").map((o) => `${o.innerText || ""}
                     textarea.value = text2;
                   }
                   if (textareaFrame == null ? void 0 : textareaFrame.contentDocument) {
-                    textareaFrame.contentDocument.body.innerHTML = text2;
+                    textareaFrame.contentDocument.body.innerHTML = escapeHtml(text2);
                   }
                 } else {
                   $console.error("请设置随机填空的文案");
@@ -18319,10 +18487,9 @@ const infos = GM_info;
 })();
 
 
-/* ── [xeit AI] 设置面板 ── */
+/* ── [xeit AI] 设置面板（闭源 Shadow DOM 隔离） ── */
 (function () {
   const defaults = xeitAiSettings.defaults;
-  const promptForKey = window.prompt.bind(window);
 
   /* 市面上常见的 OpenAI 兼容接口（模型名可改） */
   var PROVIDERS = [
@@ -18336,7 +18503,7 @@ const infos = GM_info;
     { id: "qianfan", name: "百度千帆 · 文心", baseUrl: "https://qianfan.baidubce.com/v2", model: "ernie-4.5-8k-preview" },
     { id: "hunyuan", name: "腾讯混元", baseUrl: "https://api.hunyuan.cloud.tencent.com/v1", model: "hunyuan-turbos-latest" },
     { id: "spark", name: "讯飞星火", baseUrl: "https://spark-api-open.xf-yun.com/v1", model: "generalv3.5" },
-    { id: "minimax", name: "MiniMax", baseUrl: "https://api.minimax.chat/v1", model: "MiniMax-Text-01" },
+    { id: "minimax", name: "MiniMax", baseUrl: "https://api.minimaxi.com/v1", model: "MiniMax-Text-01" },
     { id: "stepfun", name: "阶跃星辰 Step", baseUrl: "https://api.stepfun.com/v1", model: "step-1-8k" },
     { id: "yi", name: "零一万物 Yi", baseUrl: "https://api.lingyiwanwu.com/v1", model: "yi-lightning" },
     { id: "baichuan", name: "百川智能", baseUrl: "https://api.baichuan-ai.com/v1", model: "Baichuan4-Air" },
@@ -18352,12 +18519,24 @@ const infos = GM_info;
     { id: "custom", name: "自定义（OpenAI 兼容）", baseUrl: "", model: "" }
   ];
 
+  let aiHost = null;
+  let aiShadowRoot = null;
+
   function mount() {
     if (window.top !== window) return;   // 只在顶层页面创建，避免每个 iframe 各插一个按钮
-    if (document.getElementById("cx-ai-btn")) return;
+    if (aiHost && aiHost.isConnected) return;
+
+    aiHost = document.createElement("div");
+    aiHost.style.cssText = "all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;";
+    aiShadowRoot = aiHost.attachShadow({ mode: "closed" });
+
+    var styleEl = document.createElement("style");
+    styleEl.textContent = "*{box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}";
+    aiShadowRoot.appendChild(styleEl);
 
     var btn = document.createElement("button");
     btn.id = "cx-ai-btn";
+    btn.type = "button";
     btn.textContent = "AI 答题设置";
     btn.style.cssText = [
       "position:fixed", "left:12px", "bottom:120px", "z-index:999999",
@@ -18365,10 +18544,11 @@ const infos = GM_info;
       "background:#fff", "color:#2b67ff", "font-size:12px", "cursor:pointer",
       "box-shadow:0 2px 8px rgba(0,0,0,.15)"
     ].join(";");
-    document.documentElement.appendChild(btn);
+    aiShadowRoot.appendChild(btn);
+    document.documentElement.appendChild(aiHost);
 
     btn.onclick = function () {
-      var old = document.getElementById("cx-ai-mask");
+      var old = aiShadowRoot.getElementById("cx-ai-mask");
       if (old) { old.remove(); return; }
 
       var cfg = xeitAiSettings.load();
@@ -18377,27 +18557,27 @@ const infos = GM_info;
       mask.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1000000;display:flex;align-items:center;justify-content:center;";
 
       var box = document.createElement("div");
-      box.style.cssText = "background:#fff;border-radius:12px;padding:16px;width:420px;max-width:90vw;font:13px/1.6 system-ui;color:#333;box-shadow:0 8px 30px rgba(0,0,0,.3);";
+      box.style.cssText = "background:#fff;border-radius:12px;padding:16px;width:440px;max-width:92vw;font:13px/1.6 system-ui;color:#333;box-shadow:0 8px 30px rgba(0,0,0,.3);";
       box.innerHTML = [
         '<div id="cx-ai-head" style="font-weight:700;font-size:15px;margin-bottom:10px;cursor:move;user-select:none;">AI 答题设置</div>',
         '<div style="display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;">',
         '  <span>启用</span><label style="justify-self:start"><input type="checkbox" id="cx-ai-enabled"> 用 AI 替代题库</label>',
         '  <span>服务商</span><select id="cx-ai-provider" style="width:100%;padding:4px 6px;border:1px solid #ddd;border-radius:6px;"></select>',
         '  <span>Base URL</span><input id="cx-ai-base" style="width:100%;padding:4px 6px;border:1px solid #ddd;border-radius:6px;">',
-        '  <span>API Key</span><div><button type="button" id="cx-ai-key">设置</button> <button type="button" id="cx-ai-key-clear">清除</button> <span id="cx-ai-key-state"></span></div>',
+        '  <span>API Key</span><div style="display:flex;flex-direction:column;gap:4px;"><div style="display:flex;gap:6px;align-items:center;"><input id="cx-ai-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="输入新 API Key（留空保持不变）" style="flex:1;min-width:0;padding:4px 6px;border:1px solid #ddd;border-radius:6px;"><button type="button" id="cx-ai-key-clear" style="padding:4px 8px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;white-space:nowrap;">清除</button></div><span id="cx-ai-key-state" style="font-size:11px;color:#666;"></span></div>',
         '  <span>模型</span><input id="cx-ai-model" style="width:100%;padding:4px 6px;border:1px solid #ddd;border-radius:6px;">',
         '  <span>温度</span><input id="cx-ai-temp" type="number" step="0.1" min="0" max="1" style="width:100%;padding:4px 6px;border:1px solid #ddd;border-radius:6px;">',
         '  <span>max_tokens</span><input id="cx-ai-maxtok" type="number" step="64" min="64" style="width:100%;padding:4px 6px;border:1px solid #ddd;border-radius:6px;">',
         '</div>',
         '<div id="cx-ai-msg" style="margin-top:8px;min-height:18px;font-size:12px;color:#888;"></div>',
         '<div style="margin-top:10px;text-align:right;">',
-        '  <button id="cx-ai-test" style="padding:5px 10px;margin-right:6px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;">测试连通</button>',
-        '  <button id="cx-ai-save" style="padding:5px 10px;margin-right:6px;border:1px solid #2b67ff;background:#2b67ff;color:#fff;border-radius:6px;cursor:pointer;">保存</button>',
-        '  <button id="cx-ai-close" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;">关闭</button>',
+        '  <button type="button" id="cx-ai-test" style="padding:5px 10px;margin-right:6px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;">测试连通</button>',
+        '  <button type="button" id="cx-ai-save" style="padding:5px 10px;margin-right:6px;border:1px solid #2b67ff;background:#2b67ff;color:#fff;border-radius:6px;cursor:pointer;">保存</button>',
+        '  <button type="button" id="cx-ai-close" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;">关闭</button>',
         '</div>'
       ].join("");
       mask.appendChild(box);
-      document.documentElement.appendChild(mask);
+      aiShadowRoot.appendChild(mask);
 
       box.querySelector("#cx-ai-enabled").checked = cfg.enabled !== false;
       box.querySelector("#cx-ai-base").value = cfg.baseUrl;
@@ -18424,6 +18604,7 @@ const infos = GM_info;
       sel.value = curProvider;
       const baseField = box.querySelector("#cx-ai-base");
       const modelField = box.querySelector("#cx-ai-model");
+      const keyInput = box.querySelector("#cx-ai-key-input");
       const keyState = box.querySelector("#cx-ai-key-state");
       const keyClear = box.querySelector("#cx-ai-key-clear");
       const drafts = new Map();
@@ -18436,34 +18617,43 @@ const infos = GM_info;
       }
 
       function showKeyState() {
-        keyState.textContent = apiKey ? "已配置" : "未配置";
-        keyClear.disabled = !apiKey;
+        const typed = keyInput.value.trim();
+        const isLocal = xeitAiSettings.allowsEmptyKey({ provider: sel.value, baseUrl: baseField.value.trim() });
+        if (typed) {
+          keyState.textContent = "已输入新 Key（点击「保存」生效）";
+        } else if (apiKey) {
+          keyState.textContent = "已配置（已隐藏，留空保持不变）";
+        } else if (isLocal) {
+          keyState.textContent = "本地服务无需 Key（可选）";
+        } else {
+          keyState.textContent = "未配置";
+        }
+        keyClear.disabled = !apiKey && !typed;
       }
       showKeyState();
 
-      box.querySelector("#cx-ai-key").onclick = function () {
-        const origin = getOrigin(baseField.value.trim());
-        if (!origin) {
-          msg.textContent = "请先填写有效的 Base URL";
-          return;
-        }
-        const value = promptForKey("为 " + origin + " 输入 API Key。保存后由脚本管理器记住。", "");
-        if (value === null || !value.trim()) return;
-        apiKey = value.trim();
-        keyOrigin = origin;
+      keyInput.oninput = function () {
         showKeyState();
-        msg.textContent = "点击「保存」应用新 Key";
+      };
+
+      baseField.oninput = function () {
+        showKeyState();
       };
 
       keyClear.onclick = function () {
         apiKey = "";
         keyOrigin = "";
+        keyInput.value = "";
         showKeyState();
-        msg.textContent = "点击「保存」清除已保存的 Key";
+        status("点击「保存」清除已保存的 Key", false);
       };
 
       function snapshot() {
-        return { baseUrl: baseField.value.trim(), model: modelField.value.trim(), apiKey, keyOrigin };
+        const baseVal = baseField.value.trim();
+        const typed = keyInput.value.trim();
+        const effectiveKey = typed || apiKey;
+        const effectiveOrigin = typed ? getOrigin(baseVal) : keyOrigin;
+        return { baseUrl: baseVal, model: modelField.value.trim(), apiKey: effectiveKey, keyOrigin: effectiveOrigin };
       }
 
       function applyProvider(id) {
@@ -18473,6 +18663,7 @@ const infos = GM_info;
         modelField.value = saved.model ?? provider.model;
         apiKey = String(saved.apiKey || "");
         keyOrigin = saved.keyOrigin ?? getOrigin(baseField.value);
+        keyInput.value = "";
         showKeyState();
       }
 
@@ -18480,7 +18671,7 @@ const infos = GM_info;
         const opt = sel.options[sel.selectedIndex];
         const inputs = snapshot();
         const endpoint = xeitAiSettings.validateEndpoint(inputs.baseUrl);
-        if (inputs.apiKey && inputs.keyOrigin !== endpoint.origin) throw new Error("接口域名已更改，请为新地址设置 Key，或清除原 Key");
+        if (inputs.apiKey && inputs.keyOrigin !== endpoint.origin) throw new Error("接口域名已更改，请为新地址输入新 Key，或清除原 Key");
         if (!inputs.model) throw new Error("请填写模型名");
         return {
           enabled: box.querySelector("#cx-ai-enabled").checked,
@@ -18519,6 +18710,11 @@ const infos = GM_info;
         try { xeitAiSettings.save(config); }
         catch (_) { status("脚本管理器保存失败，请检查授权后重试", true); return; }
         cfg = config;
+        apiKey = config.apiKey;
+        keyOrigin = getOrigin(config.baseUrl);
+        keyInput.value = "";
+        drafts.delete(config.provider);
+        showKeyState();
         status("已保存到脚本管理器");
       };
 
@@ -18545,7 +18741,7 @@ const infos = GM_info;
         });
 
         function onMove(e) {
-          if (!dragging) return;
+          if (!dragging || !mask.isConnected) { onUp(); return; }
           var x = boxLeft + (e.clientX - startX);
           var y = boxTop + (e.clientY - startY);
           x = Math.max(-box.offsetWidth + 80, Math.min(window.innerWidth - 80, x));
@@ -18573,9 +18769,12 @@ const infos = GM_info;
         let config;
         try { config = readForm(); }
         catch (error) { status(error.message, true); return; }
-        if (!config.apiKey) { status("请先设置 API Key", true); return; }
         const endpoint = xeitAiSettings.validateEndpoint(config.baseUrl);
+        const allowEmpty = xeitAiSettings.allowsEmptyKey(config, endpoint);
+        if (!config.apiKey && !allowEmpty) { status("请先输入 API Key", true); return; }
         const payload = xeitAiSettings.payload(config);
+        const headers = { "Content-Type": "application/json" };
+        if (config.apiKey) headers.Authorization = "Bearer " + config.apiKey;
         const finish = (text, error) => {
           testButton.disabled = false;
           status(text, error);
@@ -18587,7 +18786,7 @@ const infos = GM_info;
             method: "POST",
             url: endpoint.href,
             timeout: 15000,
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + config.apiKey },
+            headers,
             data: JSON.stringify({ ...payload, max_tokens: Math.min(payload.max_tokens, 128), messages: [{ role: "user", content: "请只回答数字：1+1=?" }] }),
             onload(response) {
               try { xeitAiSettings.testResponse(response); }
@@ -18612,11 +18811,10 @@ const infos = GM_info;
   }
 })();
 
-/* ── [xeit] 防最小化/切屏休眠 ──
-   即使窗口最小化 / 切屏 / 被其他窗口盖住，也装作"一直可见、有焦点"，
-   避免 OCS 与学习通页面的"切屏暂停"逻辑触发，并用极低音量音频维持后台标签不被节流。 */
+/* ── [xeit] 防最小化/切屏休眠（仅在顶层窗口运行，不拦截内部清理事件） ── */
 (function () {
   'use strict';
+  if (window.top !== window) return;
   if (window.__cxAntiSleep) return;
   window.__cxAntiSleep = true;
 
@@ -18633,14 +18831,7 @@ const infos = GM_info;
     Document.prototype.hasFocus = function () { return true; };
   } catch (e) {}
 
-  /* 屏蔽 visibilitychange，防止页面里的切屏暂停逻辑被触发 */
-  try {
-    var blockVC = function (e) { e.stopImmediatePropagation(); };
-    document.addEventListener('visibilitychange', blockVC, true);
-    window.addEventListener('visibilitychange', blockVC, true);
-  } catch (e) {}
-
-  /* 2) 维持"正在播放音频"状态，避开后台标签页定时器节流 */
+  /* 2) 维持"正在播放音频"状态，避开后台标签页定时器节流，并在页面卸载时释放资源 */
   function keepAliveAudio() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -18656,9 +18847,16 @@ const infos = GM_info;
       osc.start();
       var resume = function () { try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} };
       resume();
-      setInterval(resume, 4000);
+      var resumeTimer = setInterval(resume, 4000);
       window.addEventListener('pointerdown', resume, true);
       window.addEventListener('keydown', resume, true);
+      window.addEventListener('pagehide', function () {
+        clearInterval(resumeTimer);
+        window.removeEventListener('pointerdown', resume, true);
+        window.removeEventListener('keydown', resume, true);
+        try { osc.stop(); } catch (e) {}
+        try { ctx.close(); } catch (e) {}
+      }, { once: true });
     } catch (e) {}
   }
   keepAliveAudio();

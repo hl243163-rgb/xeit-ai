@@ -1,7 +1,7 @@
 # xeit 网课助手 · AI 答题版
 
-基于 [OCS 网课助手](https://github.com/ocsjs/ocsjs)（MIT）修改的浏览器油猴脚本，当前版本 **xeit v1.1.1**：
-**答题通道换成自己的 AI 接口**，视频播放、PPT/书籍自动完成、章节测验自动答题、自动提交等其余逻辑保持上游原样。
+基于 [OCS](https://github.com/ocsjs/ocsjs)（MIT）修改的浏览器用户脚本，当前版本 **xeit v1.1.2**：
+在保留上游基础能力的同时接入自定义 OpenAI 兼容 AI 接口，并完成了防御性安全加固、隐私保护、自动更新与开源协议合规整改。
 
 > 安装前请先关闭/删除官方 OCS 脚本，两个脚本同时运行会互相抢操作。
 
@@ -31,7 +31,7 @@
 |---|---|
 | 启用 | 用 AI 替代题库 |
 | 服务商 | 下拉选一个（自动填 Base URL 与默认模型） |
-| API Key | 点「设置」填写，由脚本管理器持久保存 |
+| API Key | 在隔离弹窗的密码框中输入，由脚本管理器持久保存（Ollama / LM Studio 等本地回环服务可留空） |
 | 模型 | 想换模型直接改这一栏 |
 | 温度 / max_tokens | 一般保持默认 |
 
@@ -54,6 +54,7 @@
 
 ## 说明
 
-- 本脚本 fork 自 OCS 网课助手（© enncy，MIT），改动点见 [NOTICE.md](./NOTICE.md)
-- 请使用自己的 API Key，不要外借
+- 本脚本 fork 自 OCS（© enncy，MIT），改动点见 [NOTICE.md](./NOTICE.md)，内置第三方开源组件许可声明见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)
+- 已配置 `@updateURL` / `@downloadURL`，支持通过脚本管理器从本仓库自动检查更新
+- 请妥善保管个人 API Key，不要外借
 - AI 答案不保证正确，建议先小范围试用再开启自动提交

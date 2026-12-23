@@ -1,10 +1,11 @@
 {
-  "last-version": "1.1.1",
+  "last-version": "1.1.2",
   "notes": [
-    "API Key 改由脚本管理器持久保存，刷新 / 重启浏览器 / 切换服务商都不需要重新填写",
-    "每个服务商的 Key 与模型分别记忆，面板新增 Key 状态与「清除」按钮",
-    "保存时清理课程站点里的旧配置副本，避免旧 Key 覆盖新设置",
-    "更新 DeepSeek 默认模型",
-    "补齐全部预设服务商的域名权限，修复「测试连通」误报"
+    "修复多处 innerHTML 与链接渲染 XSS 隐患（接入 DOMPurify 消毒与 HTML 转义）",
+    "修复旧版页面 localStorage 密钥清理早退问题，脱敏请求日志敏感头，AI 设置面板迁入闭源 Shadow DOM 并改用密码框输入 Key",
+    "默认关闭上游 CDN 通知轮询与本地 15319 端口探测，收窄 @match 与 @connect，移除内置 AI 动态 Function()",
+    "补齐 @updateURL / @downloadURL，更新源切至 raw.githubusercontent.com 并增加 12 小时缓存与异常兜底",
+    "支持 Ollama / LM Studio 等本地回环服务免 Key 调用，修复传输层超时/错误处理、代码块围栏清理及 MiniMax 域名",
+    "补齐第三方开源协议声明（THIRD_PARTY_LICENSES.md）"
   ]
 }

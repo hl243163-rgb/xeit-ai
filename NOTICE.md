@@ -7,17 +7,19 @@
 - 上游作者：enncy
 - 上游协议：MIT License（见同目录 LICENSE）
 
-## 本版本（xeit 网课助手 · v1.1）的改动
+## 本版本（xeit · v1.1.2）的改动
 
-1. `@name` 改为 `xeit 网课助手 · AI 答题版`，面板标题的 `OCS` 改为 `xeit`
-2. 新增 `cxAiCfg()` / `cxAiWrappers()`：读取 AI 配置并生成内置「AI 题库」wrapper
-3. `getWorkOptions()`：配置了 AI 时用 AI wrapper 替换题库列表
-4. `defaultAnswerWrapperHandler()`：入口检测到 AI 配置时直接走 AI
-5. 「题库为空」两处误报：有 AI 配置时不再弹出
-6. 末尾追加「AI 答题设置」面板：24 家 OpenAI 兼容服务商 + 自定义，按服务商记忆 Key/模型
-7. 末尾追加防最小化/切屏休眠：伪装 `visibilityState`/`hidden`/`hasFocus`，屏蔽 `visibilitychange`，用极低音量 AudioContext 避免后台定时器节流
-8. 删除「使用教程」里的「🌐快捷访问」整行（官网教程 / 交流群 / 更新日志 / 如何关闭脚本）
-9. 删除提示里的「禁止最小化浏览器、切屏」与「交流群反馈」两条
-10. 更新链接、版本检查（`version.json`）与更新日志（`CHANGELOG.md`）指向本仓库
-
-视频播放、PPT/书籍自动完成、章节测验自动答题、自动提交等逻辑未改动。
+1. 脚本元数据与更新源指向本仓库，补齐 `@updateURL` / `@downloadURL`，明确上游归属与第三方许可声明（详见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)）
+2. 安全与隐私加固：
+   - 对多处 `innerHTML` 与链接输出统一使用 `escapeHtml()` / `DOMPurify` (`sanitizeHtml()`) 防护 XSS
+   - 无条件清理旧版遗留在页面 `localStorage` 中的配置副本，并对请求日志中的敏感鉴权头做脱敏处理
+   - 设置面板挂载至闭源 Shadow DOM（`mode: "closed"`），使用遮罩密码输入框替代明文 `window.prompt()`
+   - 移除开发者面板中的 `unsafeWindow.OCS_CONTEXT` 注入入口
+   - 默认禁用上游 CDN 通知轮询与本机 `localhost:15319` 自动探测，并收窄 `@match` / `@connect` 范围
+   - 内置适配层改用原生函数回调，不再通过动态 `Function()` 编译代码字符串
+3. 传输与稳定性修复：
+   - 版本检查与更新日志改用 `raw.githubusercontent.com` 并增加 12 小时本地缓存与异常兜底
+   - `request()` 放宽 2xx 状态判定、补充超时与中止回调，并保留原始 HTTP 错误摘要
+   - 支持本地回环服务（Ollama / LM Studio / `localhost` / `127.0.0.1` / `::1`）空 API Key 且不发送空 `Authorization` 头
+   - 更新 MiniMax 默认接口域名为 `https://api.minimaxi.com/v1`，按服务商动态设置主页链接，修复代码块围栏语言标签残留与调用异常保护
+   - 将窗口保活逻辑限定在顶层窗口并移除对内部清理监听的全局拦截
